@@ -1,0 +1,75 @@
+// 데이터 로더 — data/site-pages.json(키워드 페이지 5,500 · scripts/build_pages.py). 빌드 전용. 전부 조합기 글(mode 'compose').
+// 주소: 키워드 페이지 /board/free/<키워드>/ · 지역 허브 /board/free/list/<1|2>/<시도·시군구>/ · 목록(예전 주소 그대로) /board/free/list.html?board_no=1|2
+import pagesData from '../data/site-pages.json';
+import { OPEN_WAVE } from './site';
+
+export interface Page {
+  n: number; no: number; kw: string; slug: string; label: string; place: string; city: string;
+  full: string; word: string; service: string; mod: string; unit: string; prio: number; wave: number; parent: string; sido: string;
+  mode?: string; vol: number; board: number;   // board 1 = 지역별 중고차매입(수출 단어 빼고 전부), 2 = 지역별 중고차수출
+}
+
+// JSON 의 slug 는 빌드 폴더 경로('board/free/<키워드>') — 여기서는 끝 칸만 쓴다
+export const ALL_PAGES = (pagesData.pages as unknown as Page[]).map((p) => ({ ...p, slug: p.slug.split('/').pop()! }));
+export const SIDO = pagesData.sido as string[];
+const CITIES = pagesData.cities as Record<string, string[]>;
+export const OPEN_PAGES = ALL_PAGES.filter((p) => p.wave <= OPEN_WAVE);
+
+// 예전 도메인에서 살아 있던 주소 4개(data/legacy-urls.json) — 글자 그대로 쓴다. 정적 파일 이름·nginx 규칙은 scripts/postbuild.py·scripts/nginx-legacy.conf
+export const BOARDS: Record<number, { name: string; short: string; path: string }> = {
+  1: { name: '지역별 중고차매입', short: '중고차매입', path: '/board/free/list.html?board_no=1' },
+  2: { name: '지역별 중고차수출', short: '중고차수출', path: '/board/free/list.html?board_no=2' },
+};
+export const GUIDE_PATH = '/shopinfo/guide.html';
+export const FAQ_PATH = '/board/product/list.html?board_no=6';
+
+export const pagePath = (p: Page) => `/board/free/${p.slug}/`;
+export const pageEncodedPath = (p: Page) => `/board/free/${encodeURIComponent(p.slug)}/`;
+export const citySlug = (city: string) => city.replace(/ /g, '-');   // '경기 광주' → '경기-광주'
+export const cityPath = (no: number, city: string) => `/board/free/list/${no}/${citySlug(city)}/`;
+export const cityEncodedPath = (no: number, city: string) => `/board/free/list/${no}/${encodeURIComponent(citySlug(city))}/`;
+
+const bySlug = new Map(OPEN_PAGES.map((p) => [p.slug, p]));
+export function getPage(slug: string): Page | undefined {
+  let key = slug;
+  try { key = decodeURIComponent(slug); } catch {}
+  return bySlug.get(key);
+}
+
+// 지역 허브: 목록(1·2)마다 시·도와 시·군·구. 그 목록에 열린 페이지가 있는 곳만. 시·도 허브는 아래 시·군이 하나라도 열렸으면 연다
+const openCity = new Set(OPEN_PAGES.flatMap((p) => [`${p.board}|${p.city}`, `${p.board}|${p.sido}`]));
+export const openCities = (no: number, sido?: string) => (sido ? CITIES[sido] : SIDO.flatMap((s) => CITIES[s])).filter((c) => openCity.has(`${no}|${c}`));
+export const cityOf = (no: number, slug: string) => { let k = slug; try { k = decodeURIComponent(slug); } catch {} return openCities(no).find((c) => citySlug(c) === k); };
+export const cityPages = (no: number, city: string) => OPEN_PAGES.filter((p) => p.board === no && p.city === city);
+export const sidoOf = (city: string) => SIDO.find((s) => CITIES[s].includes(city))!;
+
+const hash = (s: string) => {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+  return h;
+};
+export const seedOf = (s: string) => hash(`usedcar::${s}`);
+export const rotate = <T,>(arr: T[], seed: string, salt = ''): T[] => {
+  if (!arr.length) return arr;
+  const k = seedOf(`${seed}::${salt}`) % arr.length;
+  return [...arr.slice(k), ...arr.slice(0, k)];
+};
+
+// 관련 페이지 — 열린 페이지만. 같은 곳 다른 단어 / 이웃(같은 상위 지역·같은 단위) 같은 단어 / 상위 지역·다른 시·군 같은 단어
+const byPlace = new Map<string, Page[]>();
+const byWord = new Map<string, Page[]>();
+for (const x of OPEN_PAGES) {
+  (byPlace.get(x.place) || byPlace.set(x.place, []).get(x.place)!).push(x);
+  (byWord.get(x.word) || byWord.set(x.word, []).get(x.word)!).push(x);
+}
+export function related(p: Page) {
+  const sameWord = (byWord.get(p.word) || []).filter((x) => x.slug !== p.slug);
+  const samePlace = rotate((byPlace.get(p.place) || []).filter((x) => x.slug !== p.slug), p.slug, 'sp').slice(0, 6);
+  const sameCity = rotate(sameWord.filter((x) => x.unit === p.unit && x.parent === p.parent), p.slug, 'rel').slice(0, 6);
+  const ups: Page[] = [];
+  const push = (u?: Page) => { if (u && !ups.includes(u) && !sameCity.includes(u)) ups.push(u); };
+  for (const k of [p.parent, p.city, p.sido]) push(sameWord.find((x) => x.place === k));
+  rotate(sameWord.filter((x) => x.parent === p.place), p.slug, 'down').slice(0, 3).forEach(push);
+  rotate(sameWord.filter((x) => x.unit === '시·군'), p.slug, 'city').slice(0, 4).forEach(push);
+  return { samePlace, sameCity, otherCities: ups.filter((x) => x.slug !== p.slug).slice(0, 5) };
+}

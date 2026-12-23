@@ -1,0 +1,9 @@
+{
+ "_": "yellocar.kr 예전 주소(www 없음) → 지금 그 주소에 싣는 화면. 다른 주소로 넘기지 않고 그대로 200. 더 확인되면 여기에 적고 scripts/postbuild.py LEGACY · scripts/nginx-legacy.conf 를 같이 고친다(SITE.md '예전 주소').",
+ "map": {
+  "/board/free/list.html?board_no=1": { "menu": "지역별 중고차매입", "file": "board/free/list-1.html" },
+  "/board/free/list.html?board_no=2": { "menu": "지역별 중고차수출", "file": "board/free/list-2.html" },
+  "/shopinfo/guide.html": { "menu": "이용 안내", "file": "shopinfo/guide.html" },
+  "/board/product/list.html?board_no=6": { "menu": "자주 묻는 질문", "file": "board/product/list-6.html" }
+ }
+}
