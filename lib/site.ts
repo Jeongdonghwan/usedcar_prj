@@ -47,8 +47,8 @@ export const shareMeta = (key: string, alt: string, o: { title?: string; descrip
 };
 
 // 서치어드바이저(네이버)·서치콘솔(구글) 소유확인 — content 값만 (도메인 등록 뒤 받기)
-export const NAVER_VERIFY = '';
-export const GOOGLE_VERIFY = '';
+export const NAVER_VERIFY = '08f22bdf79b62e23de34291984e6a73bbada8884';
+export const GOOGLE_VERIFY = 'L2DRTSKnpu_rMt8EYtxuxBM6t4APyJcKBFv_parEhio';
 
 // 영상 칸에 적는 글귀 — 유튜브 제목에 적힌 낱말 가운데 이 사이트가 하는 일만(해시태그·다루지 않는 낱말 제외). 영상 내용 설명이 아니다.
 export const videoLabel = (raw: string, n: number) => `배감독TV 영상 ${n} — ${raw.includes('출장견적매입') ? '중고차 출장 견적 매입·수출' : '중고차 수출'}`;
