@@ -8,10 +8,12 @@ ANGLES = ['전화하기 전에 준비할 것을 줄기로 삼는다', '견적에
           '할부·압류·저당이 남은 차의 정리 순서를 줄기로 삼는다', '차를 넘기기 전에 챙길 것(물건·기록·보험)을 줄기로 삼는다', '방문 견적이 어떻게 진행되는지를 줄기로 삼는다',
           '서류(등록증·인감증명서·위임장)를 줄기로 삼는다', '공동명의·법인·대리인처럼 서류가 달라지는 경우를 줄기로 삼는다', '견적만 받아 보는 경우와 그 뒤의 선택을 줄기로 삼는다',
           '오래됐거나 주행거리가 많은 차, 사고·고장 난 차를 줄기로 삼는다', '차가 집이 아닌 곳(직장·주차장)에 있을 때를 줄기로 삼는다', '차를 판 뒤에 확인할 것(이전 완료·보험·세금)을 줄기로 삼는다']
+# 단어 뜻에 맞는 각도만 돌린다(견적 글에 명의 이전이 줄기가 되지 않게). 없는 단어는 전부.
+FIT = {'중고차견적': [0, 1, 5, 8, 9], '중고차시세': [0, 1, 5, 8, 9], '중고차출장매입': [5, 10, 0, 4, 9], '중고차수출': [2, 9, 6, 1, 11], '수출차매입': [2, 9, 6, 1, 11], '저신용중고차': [3, 0, 1]}
 def queue():
     ps = [dict(p, slug=p['slug'].split('/')[-1]) for p in json.load(open(ROOT / 'data/site-pages.json', encoding='utf-8'))['pages'] if p['wave'] > 1]
     ps.sort(key=lambda p: (-p['vol'], p['n']))
-    for i, p in enumerate(ps, 1): p['seq'] = i; p['h1max'] = 40 - len(p['kw']) - 1; p['angle'] = ANGLES[i % len(ANGLES)]
+    for i, p in enumerate(ps, 1): p['seq'] = i; p['h1max'] = 40 - len(p['kw']) - 1; fit = FIT.get(p['word'], range(len(ANGLES))); p['angle'] = ANGLES[fit[i % len(fit)]]
     return ps
 if __name__ == '__main__':
     a, c = int(sys.argv[1]), int(sys.argv[2])
