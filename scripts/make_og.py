@@ -84,7 +84,10 @@ def main():
         today = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=9)).date()
         days = (today - datetime.date.fromisoformat(drip['launch'])).days
         wave = max(1, min(drip['maxWave'], days // drip['everyDays'] + 1))
-    pages = [p for p in data['pages'] if p['wave'] <= wave]
+    # 새로 쓴 글(data/written.json): 공개일이 된 쪽도 만든다 — lib/data.ts 와 같은 규칙
+    bd = os.environ.get('BUILD_DATE') or (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=9)).date().isoformat()
+    wopen = {x['slug'] for x in json.loads((ROOT / 'data' / 'written.json').read_text(encoding='utf-8'))['items'] if x['date'] and x['date'] <= bd}
+    pages = [p for p in data['pages'] if p['wave'] <= wave or p['slug'].split('/')[-1] in wopen]
     sub = '무료 출장 견적 · 현장 대금 지급 · 당일 이전'
     name = {1: '중고차매입', 2: '중고차수출'}
     hubs = sorted({(p['board'], c) for p in pages for c in (p['city'], p['sido'])})

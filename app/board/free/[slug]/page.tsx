@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { JsonLd, Crumbs, Cta, IconPhone, IconMsg } from '../../../../components/Common';
 import { BRAND, CONTACT, KAKAO, SITE_URL, UPDATED, shareMeta, tel, kwMeta } from '../../../../lib/site';
-import { BOARDS, GUIDE_PATH, FAQ_PATH, OPEN_PAGES, getPage, pageEncodedPath, cityEncodedPath, related } from '../../../../lib/data';
+import { BOARDS, GUIDE_PATH, FAQ_PATH, OPEN_PAGES, getPage, writtenDate, pageEncodedPath, cityEncodedPath, related } from '../../../../lib/data';
 import { ray } from '../../../../lib/compose';
 import { breadcrumbJsonLd, faqJsonLd, serviceJsonLd, webPageJsonLd, itemListJsonLd } from '../../../../lib/jsonld';
 
@@ -52,7 +52,7 @@ export default function Page({ params }: { params: { slug: string } }) {
             <a className="btn btn-y" href={tel}><IconPhone />{CONTACT.phone}</a>
             <a className="btn btn-line" href={KAKAO} target="_blank" rel="noopener noreferrer"><IconMsg />카카오톡 1:1 상담</a>
           </div>
-          <div className="upd">최종 수정 <time dateTime={UPDATED}>{UPDATED}</time></div>
+          <div className="upd">최종 수정 <time dateTime={writtenDate(p) || UPDATED}>{writtenDate(p) || UPDATED}</time></div>
         </div>
       </div>
       <div className="wrap doc">

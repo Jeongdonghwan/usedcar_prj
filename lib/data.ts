@@ -1,7 +1,10 @@
 // 데이터 로더 — data/site-pages.json(키워드 페이지 5,500 · scripts/build_pages.py). 빌드 전용. 전부 조합기 글(mode 'compose').
 // 주소: 키워드 페이지 /board/free/<키워드>/ · 지역 허브 /board/free/list/<1|2>/<시도·시군구>/ · 목록(예전 주소 그대로) /board/free/list.html?board_no=1|2
 import pagesData from '../data/site-pages.json';
-import { OPEN_WAVE } from './site';
+import fs from 'fs';
+import path from 'path';
+import queue from '../data/written.json';
+import { OPEN_WAVE, BUILD_DATE } from './site';
 
 export interface Page {
   n: number; no: number; kw: string; slug: string; label: string; place: string; city: string;
@@ -13,7 +16,14 @@ export interface Page {
 export const ALL_PAGES = (pagesData.pages as unknown as Page[]).map((p) => ({ ...p, slug: p.slug.split('/').pop()! }));
 export const SIDO = pagesData.sido as string[];
 const CITIES = pagesData.cities as Record<string, string[]>;
-export const OPEN_PAGES = ALL_PAGES.filter((p) => p.wave <= OPEN_WAVE);
+// 새로 쓴 글(content/pages/<키워드>.json, composer-patterns §5-7): data/written.json 에 공개일이 잡혔고 그날이 된 쪽만 연다.
+// 목록에 올리고 날짜를 잡는 것은 scripts/queue_written.py(점검을 통과한 글만, 하루 perDay 쪽). 날짜가 없는 글은 써 두기만 한 것이다.
+const WDIR = path.join(process.cwd(), 'content', 'pages');
+const wfiles = new Set(fs.existsSync(WDIR) ? fs.readdirSync(WDIR).map((f) => f.normalize('NFC').replace(/\.json$/, '')) : []);
+const WDATE = new Map((queue.items as { slug: string; date: string | null }[]).filter((x) => x.date && x.date <= BUILD_DATE && wfiles.has(x.slug)).map((x) => [x.slug, x.date as string]));
+export const writtenDate = (p: Page) => WDATE.get(p.slug);   // 새로 쓴 글의 공개일(없으면 조합기 글)
+export const writtenFile = (p: Page) => path.join(WDIR, `${p.slug}.json`);
+export const OPEN_PAGES = ALL_PAGES.filter((p) => p.wave <= OPEN_WAVE || WDATE.has(p.slug));
 
 // 예전 도메인에서 살아 있던 주소 4개(data/legacy-urls.json) — 글자 그대로 쓴다. 정적 파일 이름·nginx 규칙은 scripts/postbuild.py·scripts/nginx-legacy.conf
 export const BOARDS: Record<number, { name: string; short: string; path: string }> = {

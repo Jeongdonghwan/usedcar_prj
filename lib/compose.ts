@@ -1,6 +1,7 @@
 // 키워드 페이지 글 — 조합기(lib/combo.ts)가 만든 글을 레이 구조
 //   (분류 줄 → h1(키워드+수식어) → 설명 → 핵심 요약 + 정보 칸 4 → 번호 절 8 → FAQ 5 → 관련 링크)에 싣고 title·description 을 조립한다.
-import { Page } from './data';
+import fs from 'fs';
+import { Page, writtenDate, writtenFile } from './data';
 import { CONTACT, kwTitle } from './site';
 import { SVC } from './svc';
 import { composed } from './combo';
@@ -25,7 +26,8 @@ function describe(p: Page, sub: string): string {
 
 const cache = new Map<string, ReturnType<typeof build>>();
 function build(p: Page) {
-  const w = composed(p);
+  const w: { h1sub: string; lead: string; summary: string; sections: { h: string; p: string }[]; faq: { q: string; a: string }[] } =
+    writtenDate(p) ? JSON.parse(fs.readFileSync(writtenFile(p), 'utf8')) : composed(p);
   const svc = SVC[p.service];
   const facts: [string, string][] = [
     ['상담', svc.one],
