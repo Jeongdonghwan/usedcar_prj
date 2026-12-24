@@ -20,6 +20,9 @@ def rows():
                     '함께 담는 키워드': [{'kw': k, '검색수': int(v.rstrip(')'))} for k, v in rest],
                     '묶음에 이미 쓴 글': [f"content/pages/{q[k]['slug'].split('/')[-1]}.json" for k, _ in rest if (ROOT / f"content/pages/{q[k]['slug'].split('/')[-1]}.json").exists()]})
     return out
+def reps():   # 대표 키워드 전부(이미 열린 쪽 포함) — 본문 링크가 가도 되는 곳
+    f = glob.glob(str(ROOT / 'keywords/*_키워드묶음.xlsx'))[0]
+    return {r[2] for r in list(openpyxl.load_workbook(f, read_only=True)['묶음'].iter_rows(values_only=True))[1:]}
 if __name__ == '__main__':
     a, c = int(sys.argv[1]), int(sys.argv[2])
     R = json.load(open(ROOT / 'data/regions.json', encoding='utf-8'))

@@ -5,6 +5,7 @@ import { JsonLd, Crumbs, Cta, IconPhone, IconMsg } from '../../../../components/
 import { BRAND, CONTACT, KAKAO, SITE_URL, UPDATED, shareMeta, tel, kwMeta } from '../../../../lib/site';
 import { BOARDS, GUIDE_PATH, FAQ_PATH, OPEN_PAGES, getPage, writtenDate, pageEncodedPath, cityEncodedPath, related } from '../../../../lib/data';
 import { ray } from '../../../../lib/compose';
+import { Rich } from '../../../../components/Rich';
 import { breadcrumbJsonLd, faqJsonLd, serviceJsonLd, webPageJsonLd, itemListJsonLd } from '../../../../lib/jsonld';
 
 export const dynamicParams = false;
@@ -63,7 +64,7 @@ export default function Page({ params }: { params: { slug: string } }) {
             <dl className="facts">{r.facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
           </div>
           {r.sections.map((s, i) => (
-            <section key={i}><h2><span className="n">{String(i + 1).padStart(2, '0')}</span><span>{s.h}</span></h2><p>{s.p}</p></section>
+            <section key={i}><h2><span className="n">{String(i + 1).padStart(2, '0')}</span><span>{s.h}</span></h2><Rich text={s.p} /></section>
           ))}
           <h2 className="h2p">{p.kw} 자주 묻는 질문</h2>
           <div className="faq">{r.faq.map((f) => <details key={f.q} open><summary>{f.q}</summary><div className="a">{f.a}</div></details>)}</div>

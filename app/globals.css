@@ -252,6 +252,9 @@ ul,ol{list-style:none;margin:0;padding:0}
 .art section ul,.art section ol{margin:14px 0 0;padding-left:22px;font-size:17.5px;color:#2f4750}
 .art section ul{list-style:disc}.art section ol{list-style:decimal}
 .art section li+li{margin-top:6px}
+.t-table{overflow-x:auto;margin:18px 0 0}.t-table table{width:100%;border-collapse:collapse;font-size:16px;color:#2f4750}
+.t-table th,.t-table td{padding:11px 14px;border:1px solid #dfe7ea;text-align:left;vertical-align:top;word-break:keep-all}.t-table th{background:#f2f6f7;font-weight:800}
+.art section a{text-decoration:underline;text-underline-offset:3px}
 .art .faq{margin-top:22px}
 .h2p{font-size:30px;font-weight:800;letter-spacing:-.04em;margin:76px 0 0}
 .rel h3{font-size:16px;font-weight:800;margin:28px 0 10px;color:var(--sub)}

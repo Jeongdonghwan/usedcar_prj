@@ -11,7 +11,11 @@ sys.stdout.reconfigure(encoding='utf-8')
 F = ROOT / 'data/written.json'
 Q = json.loads(F.read_text(encoding='utf-8')); have = {x['slug'] for x in Q['items']}
 ok, bad = check()
-new = [s for s in ok if s not in have]          # check() 가 검색수 큰 순으로 돌려준다
+# 발행 목록에는 검수한 대표 글만(2026-12-24): 묶음 순서(group_job) 1~reviewed 번의 대표 키워드. 그 밖의 글 파일은 지우지 않고 목록에서만 뺀다. 날짜가 잡힌 글은 빼지 않는다.
+from group_job import rows
+rep = [r['slug'] for r in rows()[:Q.get('reviewed', 0)]]; base = lambda s: s.split('/')[-1]
+Q['items'] = [x for x in Q['items'] if x['date'] or base(x['slug']) in rep]; have = {base(x['slug']) for x in Q['items']}
+new = [s for s in ok if base(s) in rep and base(s) not in have]
 Q['items'] += [{'slug': s, 'date': None} for s in new]
 if '--start' in sys.argv:
     d = datetime.date.fromisoformat(sys.argv[sys.argv.index('--start') + 1]); used = Counter(x['date'] for x in Q['items'] if x['date'])
@@ -21,5 +25,5 @@ if '--start' in sys.argv:
         x['date'] = d.isoformat(); used[x['date']] += 1
 F.write_text(json.dumps(Q, ensure_ascii=False, indent=0) + '\n', encoding='utf-8')
 by = Counter(x['date'] or '날짜 없음' for x in Q['items'])
-print(f"목록 {len(Q['items'])}쪽(새로 올림 {len(new)}) · 점검 미달로 못 올린 글 {len(bad)}")
+print(f"목록 {len(Q['items'])}쪽(새로 올림 {len(new)}) · 검수한 대표 {len(rep)} · 점검 미달 {len(bad)}")
 for k in sorted(by)[-8:]: print(' ', k, by[k])

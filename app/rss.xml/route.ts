@@ -16,7 +16,7 @@ export function GET() {
   const qnas = getQnas().map((x) => ({ title: x.title, path: qnaEncodedPath(x), date: x.date,
     body: [x.answer, ...x.sections.flatMap((s) => [s.h, ...s.blocks.map((b) => (typeof b === 'string' ? b : b.items.join(' ')))])].join('\n') }));
   const kws = [...OPEN_PAGES].sort((a, b) => (writtenDate(b) || '').localeCompare(writtenDate(a) || '') || b.vol - a.vol).map((p) => { const r = ray(p); return { title: r.title, path: pageEncodedPath(p), date: writtenDate(p) || UPDATED,
-    body: [r.lead, r.summary, ...r.sections.flatMap((s) => [s.h, s.p]), ...r.faq.flatMap((f) => [f.q, f.a])].join('\n') }; });
+    body: [r.lead, r.summary, ...r.sections.flatMap((s) => [s.h, s.p.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')]), ...r.faq.flatMap((f) => [f.q, f.a])].join('\n') }; });
   const items = [...kws.filter((x) => x.date !== UPDATED), ...qnas, ...kws.filter((x) => x.date === UPDATED)].slice(0, 50).map((x, i) => item(x.title, x.path, x.body, x.date, i));
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel><title>${esc(SITE_NAME)}</title><link>${SITE_URL}/</link><description>${esc(`${REGIONS} 중고차 매입·수출 지역별 상담과 자주 묻는 질문`)}</description><language>ko</language>
