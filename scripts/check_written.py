@@ -88,6 +88,8 @@ def v3(w, kw, e):
     return full
 def check(a=1, c=10**9):
     pages = queue(); bad, subs, docs, ok = [], Counter(), {}, []
+    # 공개된 wave 1 쪽(조합기 글)을 새로 쓴 파일도 같이 본다 — queue() 는 wave 2 이상만 준다. seq 는 90000번대
+    pages += [dict(p, slug=p['slug'].split('/')[-1], seq=90000 + p['n'], h1max=40 - len(p['kw']) - 1) for p in json.load(open(ROOT / 'data/site-pages.json', encoding='utf-8'))['pages'] if p['wave'] == 1]
     for p in pages:
         f = ROOT / f"content/pages/{p['slug']}.json"
         if not f.exists(): continue
