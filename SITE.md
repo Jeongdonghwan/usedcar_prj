@@ -24,6 +24,7 @@
 - 살린 주소 4개와 지금 싣는 화면은 `data/legacy-urls.json`. 다른 주소로 넘기지 않고 그 주소에서 바로 200.
 - 경로는 같고 `board_no` 만 다른 목록은 정적 파일을 `list-<번호>.html` 로 따로 만든다(`scripts/postbuild.py` 의 `LEGACY`). 서버에는 `scripts/nginx-legacy.conf` 를 넣어 `$arg_board_no` 로 파일을 고르고, 목록에 없는 번호(없음 포함)는 404.
 - `out/board/free/list.html`·`out/board/product/list.html`(번호 없는 이름)은 점검 도구가 경로만 보고 파일을 찾기 때문에 둔 사본이다. nginx 규칙이 있으면 쓰이지 않는다.
+- (2026-12-27) 번호 주소 `/board/faq/list.html?board_no=1~200`: 네이버가 아는 예전 주소 규칙(서치어드바이저에 `board_no=3` 이 소프트 404 로 잡힘)의 앞뒤 번호까지 글을 싣는다. 번호마다 새로 쓴 키워드 글 한 편(`data/numbered.json` — no·slug·date). date 가 잡히고 그날이 된 번호만 열리고, 그 글은 `/board/free/<키워드>/` 로는 나가지 않는다(대표 주소·사이트맵·안쪽 링크 모두 번호 주소 — `lib/data.ts` NUM·`pageEncodedPath`). 빌드는 키워드 주소로 만들고 `postbuild.py` `numbered()` 가 `board/faq/list-<번호>.html` 로 옮긴다. 서버에는 `nginx-legacy.conf` 의 `/board/faq/list.html` 규칙이 있어야 한다. 지금은 date 가 모두 null(준비만). 번호 주소 글에는 목록 캐러셀 썸네일(og)이 붙지 않는다.
 - 예전 주소를 더 살릴 때: ① `data/legacy-urls.json` 에 "예전 주소 → 메뉴·파일" 한 줄 ② `postbuild.py` `LEGACY` 에 (빌드 폴더, 내보낼 파일) ③ 쿼리로 나뉘면 `nginx-legacy.conf`·`serve_local.py` `BOARDS` 에 번호 ④ `app/sitemap.ts`. 확인되지 않은 주소는 적지 않는다.
 - 예전 쇼핑몰 내용(징크맨·회원가입·상품 문의)은 쓰지 않는다.
 

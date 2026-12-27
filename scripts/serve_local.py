@@ -5,7 +5,7 @@ import http.server, os, sys, urllib.parse
 
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 4173
 ROOT = os.path.abspath(sys.argv[2] if len(sys.argv) > 2 else os.path.join(os.path.dirname(__file__), '..', 'out'))
-BOARDS = {'/board/free/list.html': ('1', '2'), '/board/product/list.html': ('6',)}   # nginx-legacy.conf 와 같은 표
+BOARDS = {'/board/free/list.html': ('1', '2'), '/board/product/list.html': ('6',), '/board/faq/list.html': tuple(map(str, range(1, 1000)))}   # nginx-legacy.conf 와 같은 표
 
 
 def pick(path, query):

@@ -1,0 +1,1005 @@
+{
+ "_": "예전 주소 규칙 /board/faq/list.html?board_no=<no> 에 싣는 글(content/pages/<slug>.json). date 가 잡히고 그날이 된 번호만 연다(lib/data.ts NUM · scripts/postbuild.py numbered). date 가 null 이면 써 두기만 한 것. 한 글은 한 주소에만 — 여기 든 글은 /board/free/<키워드>/ 로 나가지 않는다.",
+ "items": [
+  {
+   "no": 1,
+   "slug": "태안-중고차매입",
+   "date": null
+  },
+  {
+   "no": 2,
+   "slug": "태안-중고차수출",
+   "date": null
+  },
+  {
+   "no": 3,
+   "slug": "태안-중고차시세",
+   "date": null
+  },
+  {
+   "no": 4,
+   "slug": "용인-기흥-중고차매입",
+   "date": null
+  },
+  {
+   "no": 5,
+   "slug": "용인-기흥-중고차수출",
+   "date": null
+  },
+  {
+   "no": 6,
+   "slug": "용인-기흥-중고차시세",
+   "date": null
+  },
+  {
+   "no": 7,
+   "slug": "고양-일산서-중고차매입",
+   "date": null
+  },
+  {
+   "no": 8,
+   "slug": "고양-일산서-중고차수출",
+   "date": null
+  },
+  {
+   "no": 9,
+   "slug": "고양-일산서-중고차시세",
+   "date": null
+  },
+  {
+   "no": 10,
+   "slug": "성남-중원-중고차매입",
+   "date": null
+  },
+  {
+   "no": 11,
+   "slug": "성남-중원-중고차수출",
+   "date": null
+  },
+  {
+   "no": 12,
+   "slug": "성남-중원-중고차시세",
+   "date": null
+  },
+  {
+   "no": 13,
+   "slug": "평택-중고차시세",
+   "date": null
+  },
+  {
+   "no": 14,
+   "slug": "옥천-중고차수출",
+   "date": null
+  },
+  {
+   "no": 15,
+   "slug": "옥천-중고차시세",
+   "date": null
+  },
+  {
+   "no": 16,
+   "slug": "단양-중고차매입",
+   "date": null
+  },
+  {
+   "no": 17,
+   "slug": "단양-중고차수출",
+   "date": null
+  },
+  {
+   "no": 18,
+   "slug": "단양-중고차시세",
+   "date": null
+  },
+  {
+   "no": 19,
+   "slug": "보은-중고차매입",
+   "date": null
+  },
+  {
+   "no": 20,
+   "slug": "보은-중고차수출",
+   "date": null
+  },
+  {
+   "no": 21,
+   "slug": "보은-중고차시세",
+   "date": null
+  },
+  {
+   "no": 22,
+   "slug": "오산-중고차시세",
+   "date": null
+  },
+  {
+   "no": 23,
+   "slug": "안산-단원-중고차매입",
+   "date": null
+  },
+  {
+   "no": 24,
+   "slug": "안산-단원-중고차수출",
+   "date": null
+  },
+  {
+   "no": 25,
+   "slug": "안산-단원-중고차시세",
+   "date": null
+  },
+  {
+   "no": 26,
+   "slug": "계룡-중고차매입",
+   "date": null
+  },
+  {
+   "no": 27,
+   "slug": "계룡-중고차시세",
+   "date": null
+  },
+  {
+   "no": 28,
+   "slug": "진천-중고차시세",
+   "date": null
+  },
+  {
+   "no": 29,
+   "slug": "청양-중고차매입",
+   "date": null
+  },
+  {
+   "no": 30,
+   "slug": "청양-중고차수출",
+   "date": null
+  },
+  {
+   "no": 31,
+   "slug": "청양-중고차시세",
+   "date": null
+  },
+  {
+   "no": 32,
+   "slug": "음성-중고차매입",
+   "date": null
+  },
+  {
+   "no": 33,
+   "slug": "음성-중고차시세",
+   "date": null
+  },
+  {
+   "no": 34,
+   "slug": "안양-만안-중고차매입",
+   "date": null
+  },
+  {
+   "no": 35,
+   "slug": "안양-만안-중고차수출",
+   "date": null
+  },
+  {
+   "no": 36,
+   "slug": "안양-만안-중고차시세",
+   "date": null
+  },
+  {
+   "no": 37,
+   "slug": "청주-청원-중고차매입",
+   "date": null
+  },
+  {
+   "no": 38,
+   "slug": "청주-청원-중고차수출",
+   "date": null
+  },
+  {
+   "no": 39,
+   "slug": "청주-청원-중고차시세",
+   "date": null
+  },
+  {
+   "no": 40,
+   "slug": "수원-팔달-중고차매입",
+   "date": null
+  },
+  {
+   "no": 41,
+   "slug": "수원-팔달-중고차수출",
+   "date": null
+  },
+  {
+   "no": 42,
+   "slug": "수원-팔달-중고차시세",
+   "date": null
+  },
+  {
+   "no": 43,
+   "slug": "부천-소사-중고차매입",
+   "date": null
+  },
+  {
+   "no": 44,
+   "slug": "부천-소사-중고차수출",
+   "date": null
+  },
+  {
+   "no": 45,
+   "slug": "부천-소사-중고차시세",
+   "date": null
+  },
+  {
+   "no": 46,
+   "slug": "동두천-중고차시세",
+   "date": null
+  },
+  {
+   "no": 47,
+   "slug": "이천-중고차시세",
+   "date": null
+  },
+  {
+   "no": 48,
+   "slug": "김포-중고차시세",
+   "date": null
+  },
+  {
+   "no": 49,
+   "slug": "성남-수정-중고차매입",
+   "date": null
+  },
+  {
+   "no": 50,
+   "slug": "성남-수정-중고차수출",
+   "date": null
+  },
+  {
+   "no": 51,
+   "slug": "성남-수정-중고차시세",
+   "date": null
+  },
+  {
+   "no": 52,
+   "slug": "예산-중고차매입",
+   "date": null
+  },
+  {
+   "no": 53,
+   "slug": "예산-중고차수출",
+   "date": null
+  },
+  {
+   "no": 54,
+   "slug": "예산-중고차시세",
+   "date": null
+  },
+  {
+   "no": 55,
+   "slug": "영동-중고차매입",
+   "date": null
+  },
+  {
+   "no": 56,
+   "slug": "영동-중고차수출",
+   "date": null
+  },
+  {
+   "no": 57,
+   "slug": "영동-중고차시세",
+   "date": null
+  },
+  {
+   "no": 58,
+   "slug": "청주-서원-중고차매입",
+   "date": null
+  },
+  {
+   "no": 59,
+   "slug": "청주-서원-중고차수출",
+   "date": null
+  },
+  {
+   "no": 60,
+   "slug": "청주-서원-중고차시세",
+   "date": null
+  },
+  {
+   "no": 61,
+   "slug": "부천-원미-중고차매입",
+   "date": null
+  },
+  {
+   "no": 62,
+   "slug": "부천-원미-중고차수출",
+   "date": null
+  },
+  {
+   "no": 63,
+   "slug": "부천-원미-중고차시세",
+   "date": null
+  },
+  {
+   "no": 64,
+   "slug": "용인-수지-중고차매입",
+   "date": null
+  },
+  {
+   "no": 65,
+   "slug": "용인-수지-중고차수출",
+   "date": null
+  },
+  {
+   "no": 66,
+   "slug": "용인-수지-중고차시세",
+   "date": null
+  },
+  {
+   "no": 67,
+   "slug": "부여-중고차매입",
+   "date": null
+  },
+  {
+   "no": 68,
+   "slug": "부여-중고차수출",
+   "date": null
+  },
+  {
+   "no": 69,
+   "slug": "부여-중고차시세",
+   "date": null
+  },
+  {
+   "no": 70,
+   "slug": "금산-중고차매입",
+   "date": null
+  },
+  {
+   "no": 71,
+   "slug": "금산-중고차수출",
+   "date": null
+  },
+  {
+   "no": 72,
+   "slug": "금산-중고차시세",
+   "date": null
+  },
+  {
+   "no": 73,
+   "slug": "부천-오정-중고차매입",
+   "date": null
+  },
+  {
+   "no": 74,
+   "slug": "부천-오정-중고차수출",
+   "date": null
+  },
+  {
+   "no": 75,
+   "slug": "부천-오정-중고차시세",
+   "date": null
+  },
+  {
+   "no": 76,
+   "slug": "인천-중구-중고차매입",
+   "date": null
+  },
+  {
+   "no": 77,
+   "slug": "인천-중구-중고차수출",
+   "date": null
+  },
+  {
+   "no": 78,
+   "slug": "인천-중구-중고차시세",
+   "date": null
+  },
+  {
+   "no": 79,
+   "slug": "인천-동구-중고차매입",
+   "date": null
+  },
+  {
+   "no": 80,
+   "slug": "인천-동구-중고차수출",
+   "date": null
+  },
+  {
+   "no": 81,
+   "slug": "인천-동구-중고차시세",
+   "date": null
+  },
+  {
+   "no": 82,
+   "slug": "미추홀-중고차매입",
+   "date": null
+  },
+  {
+   "no": 83,
+   "slug": "미추홀-중고차수출",
+   "date": null
+  },
+  {
+   "no": 84,
+   "slug": "미추홀-중고차시세",
+   "date": null
+  },
+  {
+   "no": 85,
+   "slug": "연수-중고차매입",
+   "date": null
+  },
+  {
+   "no": 86,
+   "slug": "연수-중고차수출",
+   "date": null
+  },
+  {
+   "no": 87,
+   "slug": "연수-중고차시세",
+   "date": null
+  },
+  {
+   "no": 88,
+   "slug": "남동구-중고차매입",
+   "date": null
+  },
+  {
+   "no": 89,
+   "slug": "남동구-중고차수출",
+   "date": null
+  },
+  {
+   "no": 90,
+   "slug": "남동구-중고차시세",
+   "date": null
+  },
+  {
+   "no": 91,
+   "slug": "부평-중고차수출",
+   "date": null
+  },
+  {
+   "no": 92,
+   "slug": "부평-중고차시세",
+   "date": null
+  },
+  {
+   "no": 93,
+   "slug": "계양-중고차매입",
+   "date": null
+  },
+  {
+   "no": 94,
+   "slug": "계양-중고차수출",
+   "date": null
+  },
+  {
+   "no": 95,
+   "slug": "계양-중고차시세",
+   "date": null
+  },
+  {
+   "no": 96,
+   "slug": "인천-서구-중고차매입",
+   "date": null
+  },
+  {
+   "no": 97,
+   "slug": "인천-서구-중고차수출",
+   "date": null
+  },
+  {
+   "no": 98,
+   "slug": "인천-서구-중고차시세",
+   "date": null
+  },
+  {
+   "no": 99,
+   "slug": "강화-중고차매입",
+   "date": null
+  },
+  {
+   "no": 100,
+   "slug": "강화-중고차수출",
+   "date": null
+  },
+  {
+   "no": 101,
+   "slug": "강화-중고차시세",
+   "date": null
+  },
+  {
+   "no": 102,
+   "slug": "옹진-중고차매입",
+   "date": null
+  },
+  {
+   "no": 103,
+   "slug": "옹진-중고차수출",
+   "date": null
+  },
+  {
+   "no": 104,
+   "slug": "옹진-중고차시세",
+   "date": null
+  },
+  {
+   "no": 105,
+   "slug": "청학리-중고차매입",
+   "date": null
+  },
+  {
+   "no": 106,
+   "slug": "청학리-중고차수출",
+   "date": null
+  },
+  {
+   "no": 107,
+   "slug": "청학리-중고차시세",
+   "date": null
+  },
+  {
+   "no": 108,
+   "slug": "시흥-거모동-중고차매입",
+   "date": null
+  },
+  {
+   "no": 109,
+   "slug": "시흥-거모동-중고차수출",
+   "date": null
+  },
+  {
+   "no": 110,
+   "slug": "시흥-거모동-중고차시세",
+   "date": null
+  },
+  {
+   "no": 111,
+   "slug": "장상동-중고차매입",
+   "date": null
+  },
+  {
+   "no": 112,
+   "slug": "장상동-중고차수출",
+   "date": null
+  },
+  {
+   "no": 113,
+   "slug": "장상동-중고차시세",
+   "date": null
+  },
+  {
+   "no": 114,
+   "slug": "화성-청계동-중고차매입",
+   "date": null
+  },
+  {
+   "no": 115,
+   "slug": "화성-청계동-중고차수출",
+   "date": null
+  },
+  {
+   "no": 116,
+   "slug": "화성-청계동-중고차시세",
+   "date": null
+  },
+  {
+   "no": 117,
+   "slug": "구미동-중고차매입",
+   "date": null
+  },
+  {
+   "no": 118,
+   "slug": "구미동-중고차수출",
+   "date": null
+  },
+  {
+   "no": 119,
+   "slug": "구미동-중고차시세",
+   "date": null
+  },
+  {
+   "no": 120,
+   "slug": "덕은동-중고차매입",
+   "date": null
+  },
+  {
+   "no": 121,
+   "slug": "덕은동-중고차수출",
+   "date": null
+  },
+  {
+   "no": 122,
+   "slug": "덕은동-중고차시세",
+   "date": null
+  },
+  {
+   "no": 123,
+   "slug": "군포-부곡동-중고차매입",
+   "date": null
+  },
+  {
+   "no": 124,
+   "slug": "군포-부곡동-중고차수출",
+   "date": null
+  },
+  {
+   "no": 125,
+   "slug": "군포-부곡동-중고차시세",
+   "date": null
+  },
+  {
+   "no": 126,
+   "slug": "파주-야동동-중고차매입",
+   "date": null
+  },
+  {
+   "no": 127,
+   "slug": "파주-야동동-중고차수출",
+   "date": null
+  },
+  {
+   "no": 128,
+   "slug": "파주-야동동-중고차시세",
+   "date": null
+  },
+  {
+   "no": 129,
+   "slug": "양상동-중고차매입",
+   "date": null
+  },
+  {
+   "no": 130,
+   "slug": "양상동-중고차수출",
+   "date": null
+  },
+  {
+   "no": 131,
+   "slug": "양상동-중고차시세",
+   "date": null
+  },
+  {
+   "no": 132,
+   "slug": "호암동-중고차매입",
+   "date": null
+  },
+  {
+   "no": 133,
+   "slug": "호암동-중고차수출",
+   "date": null
+  },
+  {
+   "no": 134,
+   "slug": "호암동-중고차시세",
+   "date": null
+  },
+  {
+   "no": 135,
+   "slug": "화성-기산동-중고차매입",
+   "date": null
+  },
+  {
+   "no": 136,
+   "slug": "화성-기산동-중고차수출",
+   "date": null
+  },
+  {
+   "no": 137,
+   "slug": "화성-기산동-중고차시세",
+   "date": null
+  },
+  {
+   "no": 138,
+   "slug": "교현동-중고차매입",
+   "date": null
+  },
+  {
+   "no": 139,
+   "slug": "교현동-중고차수출",
+   "date": null
+  },
+  {
+   "no": 140,
+   "slug": "교현동-중고차시세",
+   "date": null
+  },
+  {
+   "no": 141,
+   "slug": "의왕-오전동-중고차매입",
+   "date": null
+  },
+  {
+   "no": 142,
+   "slug": "의왕-오전동-중고차수출",
+   "date": null
+  },
+  {
+   "no": 143,
+   "slug": "의왕-오전동-중고차시세",
+   "date": null
+  },
+  {
+   "no": 144,
+   "slug": "과천-과천동-중고차매입",
+   "date": null
+  },
+  {
+   "no": 145,
+   "slug": "과천-과천동-중고차수출",
+   "date": null
+  },
+  {
+   "no": 146,
+   "slug": "과천-과천동-중고차시세",
+   "date": null
+  },
+  {
+   "no": 147,
+   "slug": "둔대동-중고차매입",
+   "date": null
+  },
+  {
+   "no": 148,
+   "slug": "둔대동-중고차수출",
+   "date": null
+  },
+  {
+   "no": 149,
+   "slug": "둔대동-중고차시세",
+   "date": null
+  },
+  {
+   "no": 150,
+   "slug": "아산-남동-중고차매입",
+   "date": null
+  },
+  {
+   "no": 151,
+   "slug": "아산-남동-중고차수출",
+   "date": null
+  },
+  {
+   "no": 152,
+   "slug": "아산-남동-중고차시세",
+   "date": null
+  },
+  {
+   "no": 153,
+   "slug": "신읍동-중고차매입",
+   "date": null
+  },
+  {
+   "no": 154,
+   "slug": "신읍동-중고차수출",
+   "date": null
+  },
+  {
+   "no": 155,
+   "slug": "신읍동-중고차시세",
+   "date": null
+  },
+  {
+   "no": 156,
+   "slug": "분당동-중고차매입",
+   "date": null
+  },
+  {
+   "no": 157,
+   "slug": "분당동-중고차수출",
+   "date": null
+  },
+  {
+   "no": 158,
+   "slug": "분당동-중고차시세",
+   "date": null
+  },
+  {
+   "no": 159,
+   "slug": "광명-광명동-중고차매입",
+   "date": null
+  },
+  {
+   "no": 160,
+   "slug": "광명-광명동-중고차수출",
+   "date": null
+  },
+  {
+   "no": 161,
+   "slug": "광명-광명동-중고차시세",
+   "date": null
+  },
+  {
+   "no": 162,
+   "slug": "광주-직동-중고차매입",
+   "date": null
+  },
+  {
+   "no": 163,
+   "slug": "광주-직동-중고차수출",
+   "date": null
+  },
+  {
+   "no": 164,
+   "slug": "광주-직동-중고차시세",
+   "date": null
+  },
+  {
+   "no": 165,
+   "slug": "구성동-중고차매입",
+   "date": null
+  },
+  {
+   "no": 166,
+   "slug": "구성동-중고차수출",
+   "date": null
+  },
+  {
+   "no": 167,
+   "slug": "구성동-중고차시세",
+   "date": null
+  },
+  {
+   "no": 168,
+   "slug": "문원동-중고차매입",
+   "date": null
+  },
+  {
+   "no": 169,
+   "slug": "문원동-중고차수출",
+   "date": null
+  },
+  {
+   "no": 170,
+   "slug": "문원동-중고차시세",
+   "date": null
+  },
+  {
+   "no": 171,
+   "slug": "차탄리-중고차매입",
+   "date": null
+  },
+  {
+   "no": 172,
+   "slug": "차탄리-중고차수출",
+   "date": null
+  },
+  {
+   "no": 173,
+   "slug": "차탄리-중고차시세",
+   "date": null
+  },
+  {
+   "no": 174,
+   "slug": "웅진동-중고차매입",
+   "date": null
+  },
+  {
+   "no": 175,
+   "slug": "웅진동-중고차수출",
+   "date": null
+  },
+  {
+   "no": 176,
+   "slug": "웅진동-중고차시세",
+   "date": null
+  },
+  {
+   "no": 177,
+   "slug": "반정동-중고차매입",
+   "date": null
+  },
+  {
+   "no": 178,
+   "slug": "반정동-중고차수출",
+   "date": null
+  },
+  {
+   "no": 179,
+   "slug": "반정동-중고차시세",
+   "date": null
+  },
+  {
+   "no": 180,
+   "slug": "매탄동-중고차매입",
+   "date": null
+  },
+  {
+   "no": 181,
+   "slug": "매탄동-중고차수출",
+   "date": null
+  },
+  {
+   "no": 182,
+   "slug": "매탄동-중고차시세",
+   "date": null
+  },
+  {
+   "no": 183,
+   "slug": "덕계동-중고차매입",
+   "date": null
+  },
+  {
+   "no": 184,
+   "slug": "덕계동-중고차수출",
+   "date": null
+  },
+  {
+   "no": 185,
+   "slug": "덕계동-중고차시세",
+   "date": null
+  },
+  {
+   "no": 186,
+   "slug": "광주-역동-중고차매입",
+   "date": null
+  },
+  {
+   "no": 187,
+   "slug": "광주-역동-중고차수출",
+   "date": null
+  },
+  {
+   "no": 188,
+   "slug": "광주-역동-중고차시세",
+   "date": null
+  },
+  {
+   "no": 189,
+   "slug": "홍성-오관리-중고차매입",
+   "date": null
+  },
+  {
+   "no": 190,
+   "slug": "홍성-오관리-중고차수출",
+   "date": null
+  },
+  {
+   "no": 191,
+   "slug": "홍성-오관리-중고차시세",
+   "date": null
+  },
+  {
+   "no": 192,
+   "slug": "신원동-중고차매입",
+   "date": null
+  },
+  {
+   "no": 193,
+   "slug": "신원동-중고차수출",
+   "date": null
+  },
+  {
+   "no": 194,
+   "slug": "신원동-중고차시세",
+   "date": null
+  },
+  {
+   "no": 195,
+   "slug": "가현동-중고차매입",
+   "date": null
+  },
+  {
+   "no": 196,
+   "slug": "가현동-중고차수출",
+   "date": null
+  },
+  {
+   "no": 197,
+   "slug": "가현동-중고차시세",
+   "date": null
+  },
+  {
+   "no": 198,
+   "slug": "삼가동-중고차매입",
+   "date": null
+  },
+  {
+   "no": 199,
+   "slug": "삼가동-중고차수출",
+   "date": null
+  },
+  {
+   "no": 200,
+   "slug": "삼가동-중고차시세",
+   "date": null
+  }
+ ]
+}

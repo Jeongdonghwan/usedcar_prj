@@ -4,6 +4,7 @@ import pagesData from '../data/site-pages.json';
 import fs from 'fs';
 import path from 'path';
 import queue from '../data/written.json';
+import numbered from '../data/numbered.json';
 import { OPEN_WAVE, BUILD_DATE } from './site';
 
 export interface Page {
@@ -21,6 +22,10 @@ const CITIES = pagesData.cities as Record<string, string[]>;
 const WDIR = path.join(process.cwd(), 'content', 'pages');
 const wfiles = new Set(fs.existsSync(WDIR) ? fs.readdirSync(WDIR).map((f) => f.normalize('NFC').replace(/\.json$/, '')) : []);
 const WDATE = new Map((queue.items as { slug: string; date: string | null }[]).filter((x) => x.date && x.date <= BUILD_DATE && wfiles.has(x.slug)).map((x) => [x.slug, x.date as string]));
+// 예전 주소 규칙 /board/faq/list.html?board_no=<번호> 에 싣는 글(data/numbered.json) — 날짜가 잡힌 번호만 열고, 그 글은 번호 주소 하나로만 나간다
+// (빌드는 /board/free/<키워드>/ 로 만들고 scripts/postbuild.py 가 list-<번호>.html 로 옮긴다. 서버 규칙은 scripts/nginx-legacy.conf)
+const NUM = new Map((numbered.items as { no: number; slug: string; date: string | null }[]).filter((x) => x.date && x.date <= BUILD_DATE && wfiles.has(x.slug)).map((x) => { WDATE.set(x.slug, x.date as string); return [x.slug, x.no]; }));
+const numPath = (p: Page) => (NUM.has(p.slug) ? `/board/faq/list.html?board_no=${NUM.get(p.slug)}` : '');
 export const writtenDate = (p: Page) => WDATE.get(p.slug);   // 새로 쓴 글의 공개일(없으면 조합기 글)
 export const writtenFile = (p: Page) => path.join(WDIR, `${p.slug}.json`);
 export const OPEN_PAGES = ALL_PAGES.filter((p) => p.wave <= OPEN_WAVE || WDATE.has(p.slug));
@@ -33,8 +38,8 @@ export const BOARDS: Record<number, { name: string; short: string; path: string 
 export const GUIDE_PATH = '/shopinfo/guide.html';
 export const FAQ_PATH = '/board/product/list.html?board_no=6';
 
-export const pagePath = (p: Page) => `/board/free/${p.slug}/`;
-export const pageEncodedPath = (p: Page) => `/board/free/${encodeURIComponent(p.slug)}/`;
+export const pagePath = (p: Page) => numPath(p) || `/board/free/${p.slug}/`;
+export const pageEncodedPath = (p: Page) => numPath(p) || `/board/free/${encodeURIComponent(p.slug)}/`;
 export const citySlug = (city: string) => city.replace(/ /g, '-');   // '경기 광주' → '경기-광주'
 export const cityPath = (no: number, city: string) => `/board/free/list/${no}/${citySlug(city)}/`;
 export const cityEncodedPath = (no: number, city: string) => `/board/free/list/${no}/${encodeURIComponent(citySlug(city))}/`;

@@ -88,9 +88,25 @@ def legacy(out):
             if not os.listdir(os.path.join(out, src)): os.rmdir(os.path.join(out, src))
 
 
+def numbered(out, proj, today):
+    """data/numbered.json 의 날짜가 된 번호: board/free/<키워드>/index.html → board/faq/list-<번호>.html (lib/data.ts NUM 과 같은 조건)."""
+    f = os.path.join(proj, 'data', 'numbered.json')
+    if not os.path.isfile(f): return 0
+    n = 0
+    for x in json.load(open(f, encoding='utf-8'))['items']:
+        src = os.path.join(out, 'board', 'free', x['slug'])
+        if not (x.get('date') and x['date'] <= today and os.path.isfile(os.path.join(src, 'index.html'))): continue
+        os.makedirs(os.path.join(out, 'board', 'faq'), exist_ok=True)
+        os.replace(os.path.join(src, 'index.html'), os.path.join(out, 'board', 'faq', f"list-{x['no']}.html"))
+        for g in os.listdir(src): os.remove(os.path.join(src, g))
+        os.rmdir(src); n += 1
+    return n
+
+
 def main(out, state_path):
     proj = os.path.dirname(os.path.abspath(out))
     legacy(out)
+    numbered(out, proj, os.environ.get('BUILD_DATE') or dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).date().isoformat())
     src = open(os.path.join(out, 'sitemap.xml'), encoding='utf-8').read()
     if '<sitemapindex' in src: raise SystemExit('sitemap.xml 이 이미 색인 파일 — 빌드 직후에만 돌린다')
     urls = []
@@ -156,6 +172,10 @@ def demo():
         assert 'x/</loc><lastmod>2021-05-05' in kw                                                    # 개정일이 더 늦으면 개정일
         assert '2026-01-02' in open(os.path.join(out, 'sitemap-blog.xml')).read()                     # 글 날짜 유지
         sm_ = open(os.path.join(out, 'sitemap.xml')).read(); assert '<urlset' in sm_ and sm_.count('<url>') == 4   # 한 파일에 전부
+        os.makedirs(os.path.join(d, 'data')); mk('board/free/k')
+        json.dump({'items': [{'no': 7, 'slug': 'k', 'date': '2020-01-01'}, {'no': 8, 'slug': 'x', 'date': None}]}, open(os.path.join(d, 'data', 'numbered.json'), 'w'))
+        assert numbered(out, d, '2026-01-01') == 1 and os.path.isfile(os.path.join(out, 'board', 'faq', 'list-7.html')) and not os.path.exists(os.path.join(out, 'board', 'free', 'k'))
+        assert local(out, 'https://a.kr/board/faq/list.html?board_no=7')
         assert os.path.exists(os.path.join(out, 'llms.txt')) and 'schedule' in json.load(open(os.path.join(out, '.ops.json')))
     print('demo ok')
 
