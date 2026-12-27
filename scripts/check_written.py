@@ -50,12 +50,48 @@ def v2(w, kw, e):
     if not 2 <= len(to) <= 3: e.append(f'본문 링크 {len(to)}개(2~3)')
     e += [f'링크가 대표 키워드가 아님 ({t})' for t in to if t not in REPS or t == kw]
     return full
+CONTACT_RE = re.compile(r'\d{2,4}-\d{3,4}')
+def v3(w, kw, e):
+    """v: 3 — 풀린 형식(사용자 결정 2026-12-27, 키워드 글만): 제목 '키워드, 질문? 답' 40자, 절 4~7, FAQ 0~5, 최소 글자 수 없음, 설명(desc)은 편마다 직접 쓴 45~80자.
+    지역 정보 두 가지 이상·'지역 이름을 바꿔도 맞는가'는 자동으로 못 재므로 읽어서 본다."""
+    sec, faq = w['sections'], w['faq']
+    if len(f"{kw}, {w['h1sub']}") > 40: e.append(f"제목 '{kw}, {w['h1sub']}' {len(kw) + 2 + len(w['h1sub'])}자(40 이하)")
+    if not re.fullmatch(r'[^?]{4,}\? ?[^?]{4,}', w['h1sub']): e.append("h1sub 는 '질문? 답' 꼴(물음표 하나, 뒤에 답)")
+    d = w.get('desc', '')
+    if not 45 <= len(d) <= 80: e.append(f'desc {len(d)}자(45~80, 편마다 직접 쓴다)')
+    if CONTACT_RE.search(d) or d.count(',') + d.count('·') >= 4: e.append('desc 에 전화·키워드 나열')
+    if re.search(r'\d[\d,]*\s*(개 ?단지|세대)', json.dumps(w, ensure_ascii=False)): e.append('단지·세대 수 숫자')
+    e += [f"링크만 모은 절 | {x['h'][:12]}" for x in sec if re.search(r'읽을|읽어 볼|바로가기', x['h'])]
+    if not 1 <= len(sents(w['lead'])) <= 3: e.append(f"lead {len(sents(w['lead']))}문장(1~3)")
+    if not 4 <= len(sec) <= 7: e.append(f'절 {len(sec)}개(4~7)')
+    if sum(kw in x['h'] for x in sec) > 2: e.append('키워드 든 절 제목 3개 이상')
+    for x in sec:
+        paras = [flat(l) for l in (l.strip() for l in x['p'].split('\n')) if l and not l.startswith('|') and not re.match(r'(\d+\.|-)\s', l)]
+        if paras and CONJ.match(paras[0]): e.append(f"접속어로 시작 | {x['h'][:14]}")
+        for t in paras:
+            ss = sents(t)
+            if len(ss) > 6: e.append(f"문단 {len(ss)}문장(6 넘으면 나눈다) | {x['h'][:14]}")
+            if max(Counter(re.sub(r'[.?!]$', '', q).split(' ')[-1] for q in ss).values(), default=0) >= 3: e.append(f"같은 끝맺음 3회 | {x['h'][:14]}")
+    if len(faq) > 5 or len({x['q'] for x in faq}) != len(faq): e.append('FAQ 5개 넘음·같은 질문')
+    for x in faq:
+        if '\n' in x['a'] or '](' in x['a']: e.append('FAQ 답에 줄바꿈·링크')
+    full = ' '.join(texts(w) + [x['h'] for x in sec] + [x['q'] for x in faq] + [d])
+    if not 1 <= full.count(kw) <= 20: e.append(f'키워드 {full.count(kw)}번(1~20)')
+    end = Counter('요' if re.search(r'[요죠][.?!]?$', q) else '다' for t in texts(w) for q in sents(t))
+    if min(end['요'], end['다']) > 1: e.append(f"말투 섞임(~요 {end['요']} · ~다 {end['다']})")
+    if '"' in full or '\n' in w['lead'] + w['summary']: e.append('따옴표·줄바꿈')
+    global REPS
+    if REPS is None: from group_job import reps; REPS = reps()
+    to = [t for x in sec for t in re.findall(r'\]\(([^)]+)\)', x['p']) if not t.startswith('http')]
+    if len(to) > 3: e.append(f'본문 링크 {len(to)}개(3 이하)')
+    e += [f'링크가 대표 키워드가 아님 ({t})' for t in to if t not in REPS or t == kw]
+    return full
 def check(a=1, c=10**9):
     pages = queue(); bad, subs, docs, ok = [], Counter(), {}, []
     for p in pages:
         f = ROOT / f"content/pages/{p['slug']}.json"
         if not f.exists(): continue
-        try: w = json.loads(f.read_text(encoding='utf-8')); docs[p['slug']] = set(s for t in texts(w) for s in sents(t)); subs[w.get('h1sub', '')] += 1
+        try: w = json.loads(f.read_text(encoding='utf-8')); docs[p['slug']] = set(s for t in texts(w) for s in sents(t)); subs[w.get('h1sub', '')] += 1; subs.update(['Q:' + w.get('h1sub', '').split('?')[0], 'D:' + w.get('desc', '')] if w.get('v') == 3 else [])
         except Exception as e: bad.append(f"{p['seq']} {p['kw']}: JSON·필드 깨짐 {e}"); continue
         p['w'] = w
     where = Counter(s for d in docs.values() for s in d)
@@ -64,12 +100,16 @@ def check(a=1, c=10**9):
         w, e, kw = p['w'], [], p['kw']
         try:
             sub, sec, faq = w['h1sub'], w['sections'], w['faq']
-            if not 8 <= len(sub) <= p['h1max']: e.append(f"h1sub {len(sub)}자(8~{p['h1max']})")
+            if w.get('v') != 3 and not 8 <= len(sub) <= p['h1max']: e.append(f"h1sub {len(sub)}자(8~{p['h1max']})")
             if any(x in sub for x in {p['place'], p['label'], p['sido']}): e.append('h1sub 에 지역 이름')
             if subs[sub] > 1: e.append('h1sub 가 다른 글과 같음')
             if w.get('v') == 2: full = v2(w, kw, e)
-            if w.get('v') != 2 and len(sents(w['lead'])) != 2: e.append(f"lead {len(sents(w['lead']))}문장")
-            if w.get('v') != 2:
+            if w.get('v') == 3:
+                full = v3(w, kw, e)
+                if subs['Q:' + sub.split('?')[0]] > 1: e.append('제목의 질문이 다른 글과 같음')
+                if subs['D:' + w.get('desc', '')] > 1: e.append('desc 가 다른 글과 같음')
+            if w.get('v') not in (2, 3) and len(sents(w['lead'])) != 2: e.append(f"lead {len(sents(w['lead']))}문장")
+            if w.get('v') not in (2, 3):
                 if w['summary'].count(kw) != 1: e.append(f"summary 키워드 {w['summary'].count(kw)}번")
                 if not 7 <= len(sec) <= 8: e.append(f'절 {len(sec)}개')
                 hk = [i for i, x in enumerate(sec) if kw in x['h']]
@@ -95,11 +135,12 @@ def check(a=1, c=10**9):
             m = BAN.search(re.sub(r'\d[\d,]*\s*세대|\d+\s*곳|20\d\d년( \d+월)?', '', full + sub))   # 지역 사실의 세대 수·행정동 수·기준 연월은 숫자를 쓴다
             if m: e.append(f'금지 표현 "{m.group(0)}"')
             if p['word'] != '저신용중고차' and re.search(r'저신용|신용회복|파산|할부 ?구입', full): e.append('저신용·할부구입 이야기는 저신용중고차 글에만')
-            if w.get('v') != 2 and ('"' in full or '\n' in full): e.append('따옴표·줄바꿈')
+            if w.get('v') not in (2, 3) and ('"' in full or '\n' in full): e.append('따옴표·줄바꿈')
             al = [s for t in texts(w) for s in sents(t)]
             if len(set(al)) != len(al): e.append('같은 문장 두 번')
             d = docs[p['slug']]; shared = sum(where[s] > 1 for s in d) / max(1, len(d))
-            if shared > 0.3: e.append(f'다른 글에도 있는 문장 {shared:.0%}(30% 이하)')
+            lim = 0.2 if w.get('v') == 3 else 0.3
+            if shared > lim: e.append(f'다른 글에도 있는 문장 {shared:.0%}({lim:.0%} 이하)')
         except (KeyError, TypeError) as ex: e.append(f'필드 빠짐 {ex}')
         if e: bad.append(f"{p['seq']} {kw}: " + ' / '.join(e))
         else: ok.append(p['slug'])

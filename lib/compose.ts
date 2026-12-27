@@ -26,7 +26,7 @@ function describe(p: Page, sub: string): string {
 
 const cache = new Map<string, ReturnType<typeof build>>();
 function build(p: Page) {
-  const w: { h1sub: string; lead: string; summary: string; sections: { h: string; p: string }[]; faq: { q: string; a: string }[] } =
+  const w: { v?: number; desc?: string; h1sub: string; lead: string; summary: string; sections: { h: string; p: string }[]; faq: { q: string; a: string }[] } =
     writtenDate(p) ? JSON.parse(fs.readFileSync(writtenFile(p), 'utf8')) : composed(p);
   const svc = SVC[p.service];
   const facts: [string, string][] = [
@@ -35,7 +35,7 @@ function build(p: Page) {
     ['방법', svc.gear],
     ['문의', `전화 ${CONTACT.phone} · 카카오톡 1:1 상담 → 차종·연식·주행거리 → 방문 견적`],
   ];
-  return { ...w, title: kwTitle(p.kw, w.h1sub), cat: `${p.sido} · ${p.unit} · ${svc.short}`, facts, svc, description: describe(p, w.h1sub) };
+  return { ...w, title: kwTitle(p.kw, w.h1sub, w.v === 3 ? ', ' : ' '), cat: `${p.sido} · ${p.unit} · ${svc.short}`, facts, svc, description: w.desc || describe(p, w.h1sub) };
 }
 export function ray(p: Page) {
   let r = cache.get(p.slug);

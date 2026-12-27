@@ -24,8 +24,8 @@ export const tel = `tel:${CONTACT.phone.replace(/[^0-9]/g, '')}`;
 export const sms = `sms:${CONTACT.phone.replace(/[^0-9]/g, '')}`;   // 틀 호환 — 이 사이트의 문의는 전화·카카오톡
 
 // title: `{키워드} {h1 수식어} | {상호}` — 40자를 넘으면 상호를 빼고, 그래도 넘으면 수식어도 뺀다(composer-patterns §5-3)
-export const kwTitle = (kw: string, sub: string) => {
-  const h = sub && `${kw} ${sub}`.length <= 40 ? `${kw} ${sub}` : kw;
+export const kwTitle = (kw: string, sub: string, sep = ' ') => {   // sep ', ' = 풀린 형식(v 3): '키워드, 그 글의 답'
+  const h = sub && `${kw}${sep}${sub}`.length <= 40 ? `${kw}${sep}${sub}` : kw;
   return !h.includes(BRAND) && `${h} | ${BRAND}`.length <= 40 ? `${h} | ${BRAND}` : h; // 상호가 검색어와 같아 앞에 이미 있으면 붙이지 않는다(seo-meta: 같은 낱말 두 번 금지)
 };
 
