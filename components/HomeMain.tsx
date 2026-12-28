@@ -93,12 +93,12 @@ export default function HomeMain({ variant = 'a' }: { variant?: 'a' | 'b' }) {
         <div className="wrap">
           <div className="sec-h"><div><Lb>Same day</Lb><h2 className="h2">견적·대금·이전,<br />세 가지를 하루에 끝냅니다</h2></div><div className="sec-d">견적 따로, 대금 따로, 이전 따로 기다리지 않도록 순서를 하루에 묶었습니다.</div></div>
           <div className="keepw">
-            <figure className="keep-p" data-reveal><img src="/img/cover.webp" alt={`${BRAND} 대표 배순식 — 중고차를 알려주마! 배감독TV`} width={900} height={1200} loading="lazy" /></figure>
+            <figure className="keep-p"><img src="/img/cover.webp" alt={`${BRAND} 대표 배순식 — 중고차를 알려주마! 배감독TV`} width={900} height={1200} loading="lazy" /></figure>
             <ol className="keep">
-              {THREE.map(([h, t], i) => <li key={h} data-reveal><i className="sf">{`0${i + 1}`}</i><div><h3>{h}</h3><div className="t">{t}</div></div></li>)}
+              {THREE.map(([h, t]) => <li key={h}><h3>{h}</h3><div className="t">{t}</div></li>)}
             </ol>
           </div>
-          <figure className="award" data-reveal>
+          <figure className="award">
             <img src="/img/award.webp" alt={`${BRAND} 대표 배순식 국토교통부장관 표창장 (2016년 11월 14일, 제30회 육운의 날)`} width={774} height={1078} loading="lazy" />
             <figcaption><b>국토교통부장관 표창</b>2016년 11월 14일, 제30회 육운의 날에 대표 배순식이 국토교통부장관 표창을 받았습니다.</figcaption>
           </figure>
