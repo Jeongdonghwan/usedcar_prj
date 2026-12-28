@@ -18,7 +18,7 @@ export const BUILD_DATE = (process.env.BUILD_DATE || new Date(Date.now() + 9 * 3
 export const OPEN_WAVE = Number(process.env.OPEN_WAVE) ||
   Math.max(1, Math.min(drip.maxWave, Math.floor((Date.parse(BUILD_DATE) - Date.parse(drip.launch)) / 864e5 / drip.everyDays) + 1));
 
-export const UPDATED = '2026-12-23'; // 본문 개정일 — 본문·title·h1 을 바꾼 날 올린다(sitemap lastmod·화면 '최종 수정'·dateModified 가 여기서 나온다)
+export const UPDATED = '2026-12-28'; // 본문 개정일 — 본문·title·h1 을 바꾼 날 올린다(sitemap lastmod·화면 '최종 수정'·dateModified 가 여기서 나온다)
 
 export const tel = `tel:${CONTACT.phone.replace(/[^0-9]/g, '')}`;
 export const sms = `sms:${CONTACT.phone.replace(/[^0-9]/g, '')}`;   // 틀 호환 — 이 사이트의 문의는 전화·카카오톡
