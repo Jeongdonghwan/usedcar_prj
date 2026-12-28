@@ -60,7 +60,8 @@ def v3(w, kw, e):
     if not re.fullmatch(r'[^?]{4,}\? ?[^?]{4,}', w['h1sub']): e.append("h1sub 는 '질문? 답' 꼴(물음표 하나, 뒤에 답)")
     d = w.get('desc', '')
     if not 45 <= len(d) <= 80: e.append(f'desc {len(d)}자(45~80, 편마다 직접 쓴다)')
-    if CONTACT_RE.search(d) or d.count(',') + d.count('·') >= 4: e.append('desc 에 전화·키워드 나열')
+    if CONTACT_RE.search(d) or len(re.findall(r'중고차[가-힣]+|내차팔기|수출차매입|차량매입', d)) >= 4: e.append('desc 에 전화·키워드 나열')   # 사실을 늘어놓는 쉼표(연식, 주행거리, …)는 세지 않는다(2026-12-28)
+    if not re.search(r'중고차|내차|수출|매입|폐차|차량', d): e.append('desc 에 업종 말 없음')
     if re.search(r'\d[\d,]*\s*(개 ?단지|세대)', json.dumps(w, ensure_ascii=False)): e.append('단지·세대 수 숫자')
     e += [f"링크만 모은 절 | {x['h'][:12]}" for x in sec if re.search(r'읽을|읽어 볼|바로가기', x['h'])]
     if not 1 <= len(sents(w['lead'])) <= 3: e.append(f"lead {len(sents(w['lead']))}문장(1~3)")
