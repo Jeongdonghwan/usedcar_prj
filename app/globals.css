@@ -464,11 +464,11 @@ body:has(.hero-l) .mn>summary{border-color:rgba(11,38,48,.4)}
 }
 
 /* 메인 표창장 (사용자가 준 사진, 2026-12-28) */
-/* 표창 구역 — 화면 폭을 다 쓰는 독립 구역. 표창장 사진은 케이스의 파란 모서리만 clip-path 로 가린다(사진 내용은 그대로) */
+/* 표창 구역 — 화면 폭을 다 쓰는 독립 구역. 표창장 사진은 사용자가 준 원본 전체(1618×1078)를 자르거나 가리지 않고 쓴다(2026-12-28 사용자 지시) */
 .awd{padding:110px 0}
-.awd-g{display:grid;column-gap:88px;align-items:center}
+.awd-g{display:grid;column-gap:72px;align-items:center}
 .awd-h{margin:0;font-size:46px;font-weight:800;letter-spacing:-.045em;line-height:1.2}
-.awd-img{display:block;width:100%;height:auto;clip-path:polygon(15.5% 0,84% 0,100% 10.8%,100% 91.4%,89% 100%,9.5% 100%,0 90%,0 10.2%)}
+.awd-img{display:block;width:100%;height:auto}
 .awd blockquote{margin:0;font-family:"Noto Serif KR","Nanum Myeongjo",AppleMyungjo,Batang,serif;font-size:21px;line-height:1.95;letter-spacing:-.01em}
 .awd dl{margin:40px 0 0}
 .awd dl div{display:grid;grid-template-columns:120px 1fr;padding:15px 0;border-top:1px solid}
@@ -476,7 +476,7 @@ body:has(.hero-l) .mn>summary{border-color:rgba(11,38,48,.4)}
 .awd dt{font-size:15px}
 .awd dd{margin:0;font-size:17px;font-weight:700}
 .awd-a{background:var(--deep);color:#fff}
-.awd-a .awd-g{grid-template-columns:1fr 400px;grid-template-areas:"h i" "t i";grid-template-rows:auto auto;align-content:center}
+.awd-a .awd-g{grid-template-columns:1fr 600px;grid-template-areas:"h i" "t i";grid-template-rows:auto auto;align-content:center}
 .awd-a .awd-h{grid-area:h;align-self:end;margin-bottom:34px}
 .awd-a .awd-img{grid-area:i}
 .awd-a .awd-t{grid-area:t;align-self:start}
@@ -484,20 +484,17 @@ body:has(.hero-l) .mn>summary{border-color:rgba(11,38,48,.4)}
 .awd-a dl div{border-color:rgba(255,255,255,.2)}
 .awd-a dt{color:#9fb9c2}
 .awd-b{background:#eef2f3;padding:96px 0}
-.awd-b .awd-g{grid-template-columns:260px 1fr;grid-template-areas:"i h" "i t";column-gap:72px}
+.awd-b .awd-g{grid-template-columns:600px 1fr;grid-template-areas:"i h" "i t"}
 .awd-b .awd-h{grid-area:h;align-self:end;font-size:38px;margin-bottom:22px}
 .awd-b .awd-img{grid-area:i}
-.awd-b .awd-t{grid-area:t;align-self:start;display:grid;grid-template-columns:1fr 300px;gap:56px;align-items:start}
+.awd-b .awd-t{grid-area:t;align-self:start}
 .awd-b blockquote{font-size:19px;color:#2c4852}
-.awd-b dl{margin:0}
 .awd-b dl div{grid-template-columns:90px 1fr;border-color:#c5d3d8}
 .awd-b dt{color:var(--sub)}
 @media(max-width:900px){
   .awd,.awd-b{padding:64px 0}
   .awd .awd-g{grid-template-columns:1fr;grid-template-areas:"h" "i" "t";row-gap:28px}
   .awd .awd-h{font-size:30px;margin:0}
-  .awd .awd-img{max-width:300px}
-  .awd-b .awd-t{grid-template-columns:1fr;gap:28px}
   .awd blockquote{font-size:17px}
-  .awd dl{margin-top:28px}.awd-b dl{margin:0}
+  .awd dl{margin-top:28px}
 }

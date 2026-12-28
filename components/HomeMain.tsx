@@ -105,7 +105,7 @@ export default function HomeMain({ variant = 'a' }: { variant?: 'a' | 'b' }) {
       {variant === 'a' && <section className={`awd awd-${process.env.AWARD_V === 'b' ? 'b' : 'a'}`}>
         <div className="wrap awd-g">
           <h2 className="awd-h">국토교통부장관 표창</h2>
-          <img className="awd-img" src="/img/award.webp" alt={`${BRAND} 대표 배순식 국토교통부장관 표창장 (2016년 11월 14일, 제30회 육운의 날)`} width={774} height={1078} loading="lazy" />
+          <img className="awd-img" src="/img/award-full.webp" alt={`${BRAND} 대표 배순식 국토교통부장관 표창장과 케이스 (2016년 11월 14일, 제30회 육운의 날)`} width={1618} height={1078} loading="lazy" />
           <div className="awd-t">
             <blockquote>귀하는 평소 맡은바 직무에 정려하여 왔으며, 특히 국토교통업무발전에 기여한 공이 크므로 제30회 육운의 날을 맞이하여 이에 표창합니다.</blockquote>
             <dl>
