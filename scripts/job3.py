@@ -15,7 +15,7 @@ def dong():
     out = {}
     for k, d in json.load(open(ROOT / 'data/dong-facts.json', encoding='utf-8')).items():
         c = [{'이름': x['이름'], '주소': x['주소']} for x in d.get('행정복지센터', []) if '이름' in x.get('근거', '')]
-        m = [{'설치장소': x['설치장소'], '주소': x['주소'], '자동차등록원부': '없음' not in x.get('발급 서류 메모', '없음'), '자료 기준일': x.get('자료 기준일')} for x in d.get('발급기', []) if x.get('범위') == '그 동 주소']
+        m = [{'설치장소': x['설치장소'], '설치위치': x.get('설치위치'), '주소': x['주소'], '지번주소': x.get('지번주소'), '자동차등록원부': '없음' not in x.get('발급 서류 메모', '없음'), '자료 기준일': x.get('자료 기준일')} for x in d.get('발급기', []) if x.get('범위') == '그 동 주소']
         if c or m: out[k] = {'행정복지센터': c, '무인민원발급기': m, '행정동': d.get('행정동', [])}
     return out
 def todo():
@@ -26,6 +26,11 @@ def todo():
         if f.exists(): continue   # 써 둔 글(옛 형식 포함)은 살린다 — 다시 쓰지 않는다(사용자 2026-12-28)
         h = zlib.crc32(p['kw'].encode())
         out.setdefault(p['city'], []).append({'kw': p['kw'], 'file': f'content/pages/{s}.json', 'unit': p['unit'], 'place': p['place'], 'full': p['full'], 'word': p['word'], 'service': p['service'], '말투': ['합니다체', '해요체'][h % 2], **({'동자료': D[p['place']]} if p['unit'] == '동' and p['place'] in D else {})})
+    SLOT = ['센터 이름·주소(어느 센터로 가나)', '발급기 설치 장소·설치 위치(원부를 어디서 떼나)', '인감증명서와 본인서명사실확인서의 차이(대리 여부)와 센터', '원부의 인터넷 신청과 발급기 자료', '센터 주소와 발급기 주소·지번이 같은지']
+    for v in out.values():   # 같은 동의 글끼리 동자료를 나눠 쓰게 글마다 중심 칸을 정해 준다
+        n = {}
+        for x in v:
+            if '동자료' in x: i = n[x['place']] = n.get(x['place'], -1) + 1; x['동자료 중심'] = SLOT[i % len(SLOT)]
     for v in out.values(): v.sort(key=lambda x: '동자료' not in x and x['unit'] == '동')   # 동 사실이 없는 동 글은 뒤로
     return out, F
 if __name__ == '__main__':
