@@ -181,7 +181,7 @@ const FACT_WORDS: Record<string, string> = {
   원부: '중고차매매 중고차매입 내차팔기 중고차견적', 조기폐차: '중고차매입 내차팔기 중고차팔기 차량매입 중고차수출 수출차매입', 수출말소: '중고차수출 수출차매입', 항만: '중고차수출',
 };
 // 뜻이 겹쳐 한 쪽에 같이 실으면 같은 말이 되풀이되는 주제 묶음(절·맨 아래 질문 모두). visitQ = 맨 아래 방문 질문
-const EXCL: string[][] = [['asis', 'wash', 'interior'], ['after', 'only'], ['after', 'valid'], ['wonbu', 'chenap'], ['wonbu', 'halbu'], ['ins', 'done'], ['docs', 'ingam'], ['pay', 'order'], ['fine', 'tax'], ['accident', 'exterior'], ['place', 'visitQ'], ['xcompare', 'xdiff']];
+const EXCL: string[][] = [['asis', 'wash', 'interior'], ['after', 'only'], ['after', 'valid'], ['wonbu', 'chenap'], ['wonbu', 'halbu'], ['ins', 'done'], ['docs', 'ingam'], ['pay', 'order'], ['fine', 'tax'], ['accident', 'exterior'], ['place', 'visitQ'], ['xcompare', 'xdiff'], ['xdocs', 'xlien']];
 const G: Record<string, string> = { 매입: 'B', 수출: 'X', '시세·견적': 'S', 매매: 'T' };
 interface Ctx { n: (key: string, V: number) => number; cityUse: Map<string, number>; qUsed: Set<string>; desc: Set<string> }
 const WDIR = path.join(process.cwd(), 'content', 'pages');
@@ -203,8 +203,8 @@ const SYN: [RegExp, string[]][] = [
   [/자동차365나 정부24/, ['자동차365나 정부24', '정부24나 자동차365']],
   [/자동차365와 정부24/, ['자동차365와 정부24', '정부24와 자동차365']],
   [/인감증명서나 본인서명사실확인서/, ['인감증명서나 본인서명사실확인서', '본인서명사실확인서나 인감증명서']],
-  [/압류와 저당(?=[을 ,])/, ['압류와 저당', '저당과 압류']],
-  [/압류나 저당(?=[을 ,])/, ['압류나 저당', '저당이나 압류']],
+  [/압류와 저당(?=[ ,])/, ['압류와 저당', '저당과 압류']],
+  [/압류나 저당(?=[ ,])/, ['압류나 저당', '저당이나 압류']],
   [/(?<![가-힣])차종과 연식(?=[을, ])/, ['차종과 연식', '연식과 차종']],
   [/(?<=[한은인긴른난본진쓴신준든낸]) 뒤에(?=[ 는])/, [' 뒤에', ' 다음에']],
   [/(?<![가-힣])전화로 (?=[가-힣])/, ['전화로 ', '통화로 ']],
@@ -407,24 +407,36 @@ function compose(p: Page, ctx: Ctx): Combo3 {
   cur = angle.f;
   const summary = `${slot(`sumKw:${key}${k1}`, sk[k1])} ${sum2} ${slot(`sumStep:${key}${k2}`, ss[k2])}`;
   const tone = (t: string) => (yo ? toYo(t) : t);
-  let desc = '';
-  // 지역 사실이 중심인 쪽은 '이렇게 적혀 있습니다'로 끝나는 첫 문장을 설명에 맞게 닫는다
+  // 설명(seo-meta): 검색어(지역 + 업종 말)를 앞에 두고 첫 문장은 제목 질문의 답. 72~80자가 안 되면 같은 묶음의 다른 검색어·지역으로 채운다.
+  // 주소·날짜·출처만 적은 문장은 쓰지 않는다. 앞머리 꼴은 여러 벌을 쪽 해시로 돌린다.
   const head = lead.split(/(?<=\.)\s+/)[0];
   const rot = <T,>(xs: T[], salt: string) => { const k = xs.length ? H(salt) % xs.length : 0; return [...xs.slice(k), ...xs.slice(0, k)]; };
-  const tails: string[] = [];
-  const df = angle.f || [...shown][0];
-  if (df) { cur = df; tails.push(...rot(angle.f ? POOL.factTail : KIND[kindOf(df)].tail, 'tl1').map(fill)); }
-  tails.push(...rot(POOL.tailNone, 'tl2').map((t) => slot('tailNone', t)));
-  // 지역 사실이 중심인 쪽의 설명은 그 사실의 답 문장으로 시작한다
-  const heads = [...(angle.f ? [angle.f.sents[0]] : [head]), ...(angle.t ? [0, 1, 2].map((i) => slot(`T:${angle!.t!.id}:d${i}`, angle!.t!.ans)) : []), slot(`dk:${key}`, sk[0])];
-  outer: for (const hd of heads) for (const tl of tails) {
-    const d = tone(`${hd} ${tl}`);
-    if (d.length >= 45 && d.length <= 80 && !ctx.desc.has(d) && d.split(',').length + d.split('·').length - 2 < 4) { desc = d; break outer; }
-  }
+  const PAD = /\d{2,4}-\d{3,4}|주소는|\d+번?길|[로길] \d|20\d\d|\d+월 \d+일|확인했|누리집|옮겼|실었|적혀/;
+  const DECO = /안내|정리|절차|기준/;
   const fewCommas = (d: string) => d.split(',').length + d.split('·').length - 2 < 4;
-  if (!desc) for (const hd of heads) { const d = tone(hd); if (d.length >= 45 && d.length <= 80 && !ctx.desc.has(d) && fewCommas(d)) { desc = d; break; } }
-  if (!desc) for (const tl of POOL.tailNone) { const d = tone(`${slot(`dk2:${key}`, ss[0])} ${fill(tl)}`); if (d.length >= 45 && d.length <= 80 && !ctx.desc.has(d)) { desc = d; break; } }
-  if (!desc) desc = tone(`${p.kw} 문의는 전화로 차량 정보를 듣고 차가 있는 곳에서 견적을 냅니다. 견적에 출장비는 없습니다.`).slice(0, 80);
+  const loc = p.unit === '시·도' ? p.sido : p.label;
+  const K = isDong && !p.city.split(' ').some((c) => p.kw.includes(c)) ? `${p.city} ${p.kw}` : p.kw;   // 동 쪽은 시·군 이름이 없을 때만 앞에 붙인다
+  const WORDS: Record<string, string[]> = { B: ['중고차매입', '내차팔기', '중고차출장매입', '중고차팔기'], X: ['중고차수출', '수출차매입', '중고차매입'], S: ['중고차시세', '중고차견적', '내차팔기'], T: ['중고차매매', '중고차판매', '중고차매입'] };
+  const [w2, w3] = rot(WORDS[g].filter((x) => x !== p.word), 'dw');
+  const pres = [...rot([`${K}, `, `${K} 문의, `, `${j(K, '을')} 알아보신다면 `, `${K} 상담 전에 볼 것: `, `${K}: `], 'dpre'), ...(K !== p.kw ? [`${p.kw}, `, `${p.kw}: `] : [])];
+  const tl = rot([`${loc} ${w2}·${w3}도 같이 상담합니다.`, `${w2} 문의도 ${loc} 어디서든 받습니다.`, `${loc} 방문 견적에 출장비는 없습니다.`, `${w2}·${w3} 상담도 함께 합니다.`, `${loc}에 있는 차는 방문해 봅니다.`, `${w2}도 같은 번호로 상담합니다.`, `${loc} ${w2} 문의도 받습니다.`].filter((x) => !low || !/방문/.test(x)), 'dtl');
+  const tails = ['', ...tl, ...tl.flatMap((x, i) => tl.slice(i + 1, i + 3).map((y) => `${x} ${y}`))];
+  // 답 문장: 주제 답(lead 첫 문장과 다른 벌), 지역 사실이 중심이면 그 답(주소·날짜 문장이 아닐 때), 끝으로 검색어로 시작하는 요약 첫 문장
+  const ans = [...(angle.t ? [head, ...[0, 1, 2].map((i) => slot(`T:${angle!.t!.id}:d${i}`, angle!.t!.ans))] : angle.f ? [angle.f.sents[0]] : [])].filter((x) => !PAD.test(x)).map((x) => ({ x, pre: true }));
+  for (const [i, t] of sk.entries()) ans.push({ x: slot(`dk${i}:${key}`, t), pre: false });
+  let desc = '', best = 9;
+  outer: for (const a of ans) for (const pr of a.pre ? pres : ['']) for (const t of tails) {
+    if (/문의|상담/.test(pr) && pr.includes(a.x.slice(0, 8).match(/문의|상담/)?.[0] || '\u0000')) continue;   // '문의, 견적 문의는' 같은 겹침
+    const d = tone(`${pr}${a.x}${t ? ' ' + t : ''}`);
+    if (d.length < 45 || d.length > 80 || ctx.desc.has(d) || !fewCommas(d) || PAD.test(d) || /까지만|데까지/.test(d) || !d.startsWith(p.kw.split(' ')[0]) && !d.startsWith(K)) continue;
+    const tier = (d.length >= 72 ? 0 : 2) + (DECO.test(d) ? 1 : 0) + (a.pre ? 0 : 4);
+    if (tier < best) { best = tier; desc = d; }
+    if (best === 0) break outer;
+  }
+  if (!desc) {   // 남는 길: 낱말에 맞는 두 문장, 80자를 넘으면 앞 문장만
+    const [a1, a2] = low ? [`${K} 상담은 전화로 사정을 듣고 가능한지 답해 드립니다.`, '할부 조건은 계약서로 서명 전에 확인합니다.'] : [`${K} 문의는 차종과 연식을 듣고 차가 있는 곳에서 견적을 냅니다.`, `${loc} 방문 견적에 출장비는 없습니다.`];
+    desc = tone(`${a1} ${a2}`); if (desc.length > 80) desc = tone(a1);
+  }
   ctx.desc.add(desc);
   return {
     v: 3, h1sub, desc, lead: tone(lead), summary: tone(summary),
