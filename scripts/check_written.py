@@ -39,6 +39,7 @@ def v2(w, kw, e):
         if len(re.split(r'(?<=[.?!])\s+', x['a'])[0]) < 14: e.append(f"FAQ 답 첫 문장 짧음 | {x['q'][:14]}")
         if '\n' in x['a'] or '](' in x['a']: e.append('FAQ 답에 줄바꿈·링크')
     full = ' '.join(texts(w) + [x['h'] for x in sec] + [x['q'] for x in faq])
+    if nsp(full) < 1300: e.append(f'분량 {nsp(full)}자(공백 빼고 1,300 이상 — 빈말로 채우지 않는다)')
     if not 1 <= full.count(kw) <= 20: e.append(f'키워드 {full.count(kw)}번(1~20)')
     if nsp(full) < 1600: e.append(f'분량 {nsp(full)}자(1,600 이상)')
     end = Counter('요' if re.search(r'[요죠][.?!]?$', q) else '다' for t in texts(w) for q in sents(t))
@@ -52,7 +53,7 @@ def v2(w, kw, e):
     return full
 CONTACT_RE = re.compile(r'\d{2,4}-\d{3,4}')
 def v3(w, kw, e):
-    """v: 3 — 풀린 형식(사용자 결정 2026-12-27, 키워드 글만): 제목 '키워드, 질문? 답' 40자, 절 4~7, FAQ 0~5, 최소 글자 수 없음, 설명(desc)은 편마다 직접 쓴 45~80자.
+    """v: 3 — 풀린 형식(사용자 결정 2026-12-27, 키워드 글만): 제목 '키워드, 질문? 답' 40자, 절 4~7, FAQ 3~5, 공백 빼고 1,300자 이상(2026-12-28), 설명(desc)은 편마다 직접 쓴 45~80자.
     지역 정보 두 가지 이상·'지역 이름을 바꿔도 맞는가'는 자동으로 못 재므로 읽어서 본다."""
     sec, faq = w['sections'], w['faq']
     if len(f"{kw}, {w['h1sub']}") > 40: e.append(f"제목 '{kw}, {w['h1sub']}' {len(kw) + 2 + len(w['h1sub'])}자(40 이하)")
@@ -72,10 +73,11 @@ def v3(w, kw, e):
             ss = sents(t)
             if len(ss) > 6: e.append(f"문단 {len(ss)}문장(6 넘으면 나눈다) | {x['h'][:14]}")
             if max(Counter(re.sub(r'[.?!]$', '', q).split(' ')[-1] for q in ss).values(), default=0) >= 3: e.append(f"같은 끝맺음 3회 | {x['h'][:14]}")
-    if len(faq) > 5 or len({x['q'] for x in faq}) != len(faq): e.append('FAQ 5개 넘음·같은 질문')
+    if not 3 <= len(faq) <= 5 or len({x['q'] for x in faq}) != len(faq): e.append(f'FAQ {len(faq)}개(3~5)·같은 질문')
     for x in faq:
         if '\n' in x['a'] or '](' in x['a']: e.append('FAQ 답에 줄바꿈·링크')
     full = ' '.join(texts(w) + [x['h'] for x in sec] + [x['q'] for x in faq] + [d])
+    if nsp(full) < 1300: e.append(f'분량 {nsp(full)}자(공백 빼고 1,300 이상 — 빈말로 채우지 않는다)')
     if not 1 <= full.count(kw) <= 20: e.append(f'키워드 {full.count(kw)}번(1~20)')
     end = Counter('요' if re.search(r'[요죠][.?!]?$', q) else '다' for t in texts(w) for q in sents(t))
     if min(end['요'], end['다']) > 1: e.append(f"말투 섞임(~요 {end['요']} · ~다 {end['다']})")
