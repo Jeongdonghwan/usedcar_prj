@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { JsonLd, Crumbs, Cta, IconPhone, IconMsg } from '../../../../components/Common';
 import { BRAND, CONTACT, KAKAO, SITE_URL, UPDATED, shareMeta, tel, kwMeta } from '../../../../lib/site';
-import { BOARDS, GUIDE_PATH, FAQ_PATH, OPEN_PAGES, getPage, writtenDate, pageEncodedPath, cityEncodedPath, related } from '../../../../lib/data';
+import { BOARDS, GUIDE_PATH, FAQ_PATH, OPEN_PAGES, getPage, writtenDate, pageEncodedPath, cityEncodedPath, related, hubName } from '../../../../lib/data';
 import { ray } from '../../../../lib/compose';
 import { Rich } from '../../../../components/Rich';
 import { breadcrumbJsonLd, faqJsonLd, serviceJsonLd, webPageJsonLd, itemListJsonLd } from '../../../../lib/jsonld';
@@ -85,7 +85,7 @@ export default function Page({ params }: { params: { slug: string } }) {
           <div className="card-o"><img src="/img/owner-s.webp" alt={`${BRAND} 대표 배순식`} width={400} height={475} loading="lazy" /><div><b>대표 배순식</b><span>유튜브 배감독TV(중고차감독) 운영</span></div></div>
           <nav className="side-l" aria-label="함께 보는 안내">
             <a href={b.path}>{b.name} 목록</a>
-            <a href={cityEncodedPath(p.board, p.city)}>{p.city} {b.short} 지역 안내</a>
+            <a href={cityEncodedPath(p.board, p.city)}>{hubName(p.board, p.city)}</a>
             <a href={BOARDS[p.board === 1 ? 2 : 1].path}>{BOARDS[p.board === 1 ? 2 : 1].name}</a>
             <a href={GUIDE_PATH}>이용 안내 — 견적·매입·이전 순서</a>
             <a href={FAQ_PATH}>자주 묻는 질문</a>

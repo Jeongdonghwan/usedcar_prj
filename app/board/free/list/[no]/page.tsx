@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { JsonLd, Crumbs, Cta, IconPhone } from '../../../../../components/Common';
 import { CONTACT, REGIONS, SITE_URL, shareMeta, tel, BRAND } from '../../../../../lib/site';
-import { BOARDS, SIDO, OPEN_PAGES, openCities, cityEncodedPath, pageEncodedPath, cityPages } from '../../../../../lib/data';
+import { BOARDS, SIDO, openCities, cityEncodedPath, cityPages, hubName, hubIndexed } from '../../../../../lib/data';
 import { boardMeta } from '../../../../../lib/hub';
 import { SVC } from '../../../../../lib/svc';
 import { breadcrumbJsonLd, itemListJsonLd, faqJsonLd } from '../../../../../lib/jsonld';
@@ -22,11 +22,10 @@ export default function Board({ params }: { params: { no: string } }) {
   const no = Number(params.no), b = BOARDS[no];
   if (!b) notFound();
   const svc = SVC[no === 1 ? '매입' : '수출'];
-  const pages = OPEN_PAGES.filter((p) => p.board === no);
   const crumbs = [{ name: '홈', path: '/' }, { name: b.name, path: b.path }];
   return (
     <main>
-      <JsonLd data={[breadcrumbJsonLd(crumbs), itemListJsonLd(pages.slice(0, 60).map((p) => ({ name: p.kw, path: pageEncodedPath(p) }))), faqJsonLd(svc.qa)]} />
+      <JsonLd data={[breadcrumbJsonLd(crumbs), itemListJsonLd(openCities(no).filter((c) => hubIndexed(no, c)).slice(0, 60).map((c) => ({ name: hubName(no, c), path: cityEncodedPath(no, c) }))), faqJsonLd(svc.qa)]} />
       <div className="ph">
         <div className="wrap">
           <Crumbs items={crumbs} />
@@ -45,8 +44,6 @@ export default function Board({ params }: { params: { no: string } }) {
             </div>
           ))}
         </div>
-        <h2>{b.short} 지역별 안내 {pages.length}곳</h2>
-        <div className="links kw">{pages.map((p) => <a key={p.slug} href={pageEncodedPath(p)}>{p.kw}<i>{p.sido}</i></a>)}</div>
         {svc.body.slice(1).map((x) => <div key={x.h}><h2>{x.h}</h2><div className="p">{x.p}</div></div>)}
         <h2>{svc.short} 자주 묻는 질문</h2>
         <div className="faq">{svc.qa.map((f) => <details key={f.q}><summary>{f.q}</summary><div className="a">{f.a}</div></details>)}</div>

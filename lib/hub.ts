@@ -10,13 +10,15 @@ const n = (x: number) => String(x).replace(/\B(?=(\d{3})+$)/g, ',');
 export const fit = (cands: string[], max: number) => cands.filter((x) => x.length <= max).sort((a, b) => b.length - a.length)[0] || cands[cands.length - 1];
 
 const W: Record<number, string[]> = { 1: ['중고차매입', '내차팔기', '중고차시세', '중고차견적'], 2: ['중고차수출', '수출차매입'] };
+// 이름을 따로 준 허브(시·군 목록)의 title 꼬리
+const TN: Record<number, string[]> = { 1: [', 무료 출장 견적과 당일 매입·당일 이전', ', 무료 출장 견적과 당일 매입', ', 무료 출장 견적', ''], 2: [', 무료 출장 견적과 현장 대금 지급', ', 무료 출장 견적 상담', ', 무료 출장 견적', ''] };
 const T: Record<number, string[]> = {
   1: [', 무료 출장 견적과 당일 매입·당일 이전', ', 무료 출장 견적과 당일 매입', ', 무료 출장 견적·당일 매입', ', 무료 출장 견적', ' 무료 견적', ''],
   2: [' 견적 문의, 무료 출장 상담과 현장 대금 지급', ' 견적 문의, 무료 출장 견적과 현장 지급', ' 견적 문의, 무료 출장 견적 상담', ' 견적 문의, 무료 출장 견적', ' 견적 문의', ''],
 };
-export function hubMeta(no: number, place: string) {
-  const heads = no === 1 ? [`${place} ${W[1].slice(0, 3).join('·')}`, `${place} ${W[1].slice(0, 2).join('·')}`] : [`${place} ${W[2].join('·')}`];
-  const title = fit(heads.flatMap((h) => T[no].flatMap((t) => [`${h}${t} | ${BRAND}`, `${h}${t}`])), 40);
+export function hubMeta(no: number, place: string, name?: string) {
+  const heads = name ? [name] : no === 1 ? [`${place} ${W[1].slice(0, 3).join('·')}`, `${place} ${W[1].slice(0, 2).join('·')}`] : [`${place} ${W[2].join('·')}`];
+  const title = fit(heads.flatMap((h) => (name ? TN : T)[no].flatMap((t) => [`${h}${t} | ${BRAND}`, `${h}${t}`])), 40);
   const tel = `전화 ${CONTACT.phone}`;
   const mids = no === 1
     ? ['차가 있는 곳으로 가서 무료로 견적을 내고, 매입하면 현장에서 대금을 드리며 그날 이전까지 마칩니다.', '차가 있는 곳으로 가서 무료로 견적을 내고 매입하면 현장에서 대금을 드립니다.', '무료 출장 견적, 현장 대금 지급, 당일 이전.', '무료 출장 견적과 당일 매입.']

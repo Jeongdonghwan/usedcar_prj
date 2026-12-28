@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { JsonLd, Crumbs, Cta, IconPhone } from '../../../../../../components/Common';
 import { CONTACT, SITE_URL, shareMeta, tel, BRAND } from '../../../../../../lib/site';
-import { BOARDS, SIDO, openCities, cityOf, cityPages, citySlug, cityEncodedPath, pageEncodedPath, sidoOf, GUIDE_PATH, FAQ_PATH } from '../../../../../../lib/data';
+import { BOARDS, SIDO, openCities, cityOf, cityPages, citySlug, cityEncodedPath, pageEncodedPath, sidoOf, hubName, hubIndexed, GUIDE_PATH, FAQ_PATH } from '../../../../../../lib/data';
 import { hubMeta, hubSummary } from '../../../../../../lib/hub';
 import { breadcrumbJsonLd, itemListJsonLd } from '../../../../../../lib/jsonld';
 
@@ -13,8 +13,8 @@ export const generateStaticParams = () => [1, 2].flatMap((no) => openCities(no).
 export function generateMetadata({ params }: { params: { no: string; city: string } }): Metadata {
   const no = Number(params.no), c = cityOf(no, params.city);
   if (!c) return {};
-  const m = hubMeta(no, c), url = `${SITE_URL}${cityEncodedPath(no, c)}`;
-  return { ...m, alternates: { canonical: url }, ...shareMeta(`hub-${no}-${citySlug(c)}`, `${c} ${BOARDS[no].short} - ${BRAND}`, { ...m, url }) };
+  const m = hubMeta(no, c, hubName(no, c)), url = `${SITE_URL}${cityEncodedPath(no, c)}`;
+  return { ...m, alternates: { canonical: url }, ...(hubIndexed(no, c) ? {} : { robots: { index: false, follow: true } }), ...shareMeta(`hub-${no}-${citySlug(c)}`, `${hubName(no, c)} - ${BRAND}`, { ...m, url }) };
 }
 
 export default function Hub({ params }: { params: { no: string; city: string } }) {
@@ -29,23 +29,23 @@ export default function Hub({ params }: { params: { no: string; city: string } }
   const sum = hubSummary(no, c, isSido, kids.length);
   return (
     <main>
-      <JsonLd data={[breadcrumbJsonLd(crumbs), itemListJsonLd([...kids.map((k) => ({ name: `${k} ${b.short}`, path: cityEncodedPath(no, k) })), ...pages.map((p) => ({ name: p.kw, path: pageEncodedPath(p) }))])]} />
+      <JsonLd data={[breadcrumbJsonLd(crumbs), itemListJsonLd([...kids.map((k) => ({ name: hubName(no, k), path: cityEncodedPath(no, k) })), ...pages.map((p) => ({ name: p.kw, path: pageEncodedPath(p) }))])]} />
       <div className="ph">
         <div className="wrap">
           <Crumbs items={crumbs} />
-          <h1>{c} {b.short} <span className="hero-sub">{no === 1 ? '무료 출장 견적 · 현장 대금 지급 · 당일 이전' : '수출 견적 문의 · 방문 견적 · 말소 절차'}</span></h1>
+          <h1>{hubName(no, c)} <span className="hero-sub">{no === 1 ? '무료 출장 견적 · 현장 대금 지급 · 당일 이전' : '수출 견적 문의 · 방문 견적 · 말소 절차'}</span></h1>
           <div className="ph-b"><a className="btn btn-y" href={tel}><IconPhone />{CONTACT.phone}</a></div>
         </div>
       </div>
       <div className="wrap hub">
         <h2>{c} 지역 요약</h2>
         {sum.map((t) => <div className="p" key={t}>{t}</div>)}
-        {kids.length > 0 && <><h2>{c} 시·군·구 {kids.length}곳</h2><div className="links kw">{kids.map((k) => <a key={k} href={cityEncodedPath(no, k)}>{k} {b.short}<i>{cityPages(no, k).length}</i></a>)}</div></>}
+        {kids.length > 0 && <><h2>{c} 시·군·구 {kids.length}곳</h2><div className="links kw">{kids.map((k) => <a key={k} href={cityEncodedPath(no, k)}>{hubName(no, k)}<i>{cityPages(no, k).length}</i></a>)}</div></>}
         {pages.length > 0 && <><h2>{c}에서 보는 {b.short} 안내 {pages.length}개</h2><div className="links kw">{pages.map((p) => <a key={p.slug} href={pageEncodedPath(p)}>{p.kw}<i>{p.unit === '동' ? '동' : p.word}</i></a>)}</div></>}
         <h2>함께 보는 곳</h2>
         <div className="links">
-          {openCities(other).includes(c) && <a href={cityEncodedPath(other, c)}>{c} {BOARDS[other].short}</a>}
-          {sibs.slice(0, 24).map((s) => <a key={s} href={cityEncodedPath(no, s)}>{s} {b.short}</a>)}
+          {openCities(other).includes(c) && <a href={cityEncodedPath(other, c)}>{hubName(other, c)}</a>}
+          {sibs.slice(0, 24).map((s) => <a key={s} href={cityEncodedPath(no, s)}>{hubName(no, s)}</a>)}
           <a href={b.path}>{b.name} 목록</a><a href={GUIDE_PATH}>이용 안내</a><a href={FAQ_PATH}>자주 묻는 질문</a>
         </div>
       </div>
