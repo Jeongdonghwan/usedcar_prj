@@ -2,6 +2,7 @@
 //   (분류 줄 → h1(키워드+수식어) → 설명 → 핵심 요약 + 정보 칸 4 → 번호 절 8 → FAQ 5 → 관련 링크)에 싣고 title·description 을 조립한다.
 import fs from 'fs';
 import { Page, writtenDate, writtenFile } from './data';
+import DESC from '../data/desc.json';
 import { BRAND, CONTACT, kwTitle } from './site';
 import { SVC } from './svc';
 import { composed } from './combo';
@@ -40,7 +41,7 @@ function build(p: Page) {
     ['방법', svc.gear],
     ['문의', `전화 ${CONTACT.phone} · 카카오톡 1:1 상담 → 차종·연식·주행거리 → 방문 견적`],
   ];
-  return { ...w, title: kwTitle(p.kw, w.h1sub, w.v === 3 ? ', ' : ' '), cat: `${p.sido} · ${p.unit} · ${svc.short}`, facts, svc, description: w.desc || describe(p, w.h1sub) };
+  return { ...w, title: kwTitle(p.kw, w.h1sub, w.v === 3 ? ', ' : ' '), cat: `${p.sido} · ${p.unit} · ${svc.short}`, facts, svc, description: w.desc || (DESC as Record<string, string>)[p.slug] || describe(p, w.h1sub) };
 }
 export function ray(p: Page) {
   let r = cache.get(p.slug);
