@@ -10,14 +10,23 @@ def facts():
         try: d[f.stem] = json.loads(f.read_text(encoding='utf-8'))['항목']
         except Exception as e: print(f'! {f.name}: {e}', file=sys.stderr)
     return d
+def dong():
+    """동 글에 넘길 그 동의 사실 — 이름이 맞은 행정복지센터(2025-12-31 기준)와 그 동 주소의 발급기(2018~2020 기준, 운영시간 없음)."""
+    out = {}
+    for k, d in json.load(open(ROOT / 'data/dong-facts.json', encoding='utf-8')).items():
+        c = [{'이름': x['이름'], '주소': x['주소']} for x in d.get('행정복지센터', []) if '이름' in x.get('근거', '')]
+        m = [{'설치장소': x['설치장소'], '주소': x['주소'], '자동차등록원부': '없음' not in x.get('발급 서류 메모', '없음'), '자료 기준일': x.get('자료 기준일')} for x in d.get('발급기', []) if x.get('범위') == '그 동 주소']
+        if c or m: out[k] = {'행정복지센터': c, '무인민원발급기': m, '행정동': d.get('행정동', [])}
+    return out
 def todo():
-    M = json.load(open(ROOT / 'data/method.json', encoding='utf-8'))['pages']; F = facts(); out = {}
+    M = json.load(open(ROOT / 'data/method.json', encoding='utf-8'))['pages']; F = facts(); D = dong(); out = {}
     for p in json.load(open(ROOT / 'data/site-pages.json', encoding='utf-8'))['pages']:
         s = p['slug'].split('/')[-1]; f = ROOT / f'content/pages/{s}.json'
         if M[s] != 'w' or p['city'] not in F: continue
         if f.exists(): continue   # 써 둔 글(옛 형식 포함)은 살린다 — 다시 쓰지 않는다(사용자 2026-12-28)
         h = zlib.crc32(p['kw'].encode())
-        out.setdefault(p['city'], []).append({'kw': p['kw'], 'file': f'content/pages/{s}.json', 'unit': p['unit'], 'place': p['place'], 'full': p['full'], 'word': p['word'], 'service': p['service'], '말투': ['합니다체', '해요체'][h % 2]})
+        out.setdefault(p['city'], []).append({'kw': p['kw'], 'file': f'content/pages/{s}.json', 'unit': p['unit'], 'place': p['place'], 'full': p['full'], 'word': p['word'], 'service': p['service'], '말투': ['합니다체', '해요체'][h % 2], **({'동자료': D[p['place']]} if p['unit'] == '동' and p['place'] in D else {})})
+    for v in out.values(): v.sort(key=lambda x: '동자료' not in x and x['unit'] == '동')   # 동 사실이 없는 동 글은 뒤로
     return out, F
 if __name__ == '__main__':
     sys.stdout.reconfigure(encoding='utf-8')
