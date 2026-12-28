@@ -99,13 +99,14 @@ function polite(s: string): string {
 // ── 지역 사실 읽기
 export interface Fact { kinds: string[]; title: string; org: string; date: string; sents: string[]; addr?: string }
 const MONEY = /\d[\d,.]*\s*(백만|천만|억|만|천)?\s*원|\d\s*%|\d\s*대(?![가-힣])|수수료|과태료|범칙금|증지|인지대|면허세|상한|금액|\d{1,3}(,\d{3})+/;
-const MEMO = /확인 필요|확인되지 않|확인하지 못|확인 못|쪽에 없|쪽에는 없|열지 못|검색 요약|글에|보관본|저작권|표기 없|미표시|수정일 표시|달라 |와 다름|과 다름|보았고|이 쪽은|자료마다|상세 없|참조|찾지 못|나오지 않|보이지 않|알 수 없|불명|추정|로 보인다|듯하다|본문은|원문|쪽에 .{0,24}없|최종 ?수정|[은는] 없고|따로 없|표에 .{0,12}없|합계이고|구분은 없|PDF|판독|문답|소식지|보도자료|못 찾|못 열|열었으나|내용이 없|일수 없음|정보 없음|표기$|표기\)|라는 문구|요건$|(문구|문장|안내|언급|목록)[은는]? 없|항목이 없|비어 있|적혀 있지 않|명시돼 있지|표시돼 있지|밝히지 않|보라고|열어 보지|쓰지 않습니다|하단|주가 붙어|^즉 |지도 설명|조직도|범례|부서 표기|누리집 주소|소속 장소|QR|FAQ|특이 문구|접수 없| — | > |\.html|\d{4}월|없(습니다|음|다)$|쪽 주소|쪽 제목|오시는 ?길 쪽|담당부서를|→|메뉴담당|같은 구 안|이해관계|다\.'|^이전 기준|^문의/;
+const MEMO = /확인 필요|확인되지 않|확인하지 못|확인 못|쪽에 없|쪽에는 없|열지 못|검색 요약|글에|보관본|저작권|표기 없|미표시|수정일 표시|달라 |와 다름|과 다름|보았고|이 쪽은|자료마다|상세 없|참조|찾지 못|나오지 않|보이지 않|알 수 없|불명|추정|로 보인다|듯하다|본문은|원문|쪽에 .{0,24}없|최종 ?수정|[은는] 없고|따로 없|표에 .{0,12}없|합계이고|구분은 없|PDF|판독|문답|소식지|보도자료|못 찾|못 열|열었으나|내용이 없|일수 없음|정보 없음|표기$|표기\)|라는 문구|요건$|(문구|문장|안내|언급|목록)[은는]? 없|항목이 없|비어 있|적혀 있지 않|명시돼 있지|표시돼 있지|밝히지 않|보라고|열어 보지|쓰지 않습니다|하단|주가 붙어|^즉 |지도 설명|조직도|범례|부서 표기|누리집 주소|소속 장소|QR|FAQ|특이 문구|접수 없| — | > |\.html|\d{4}월|없(습니다|음|다)$|쪽 주소|쪽 제목|오시는 ?길 쪽|담당부서를|→|메뉴담당|같은 구 안|이해관계|다\.'|^이전 기준|^문의|찾아오시는 길에|공식 쪽에|^새소식|\)[은는] \S+[구시군]다$/;
 const TRANSIT = /호선|버스|정류|도보|하차|출구|역[·,입 ]|IC|나들목|주차장/;   // 오시는 길은 싣지 않는다
 const PHONE = /\d{2,4}-\d{3,4}|전화|☎|팩스|FAX/i;
 const TERM = /(\d+\s*(개월|년|일)\s*(이내|내|안)).*(수출|이행)|(수출|이행).*(\d+\s*(개월|년|일)\s*(이내|내|안))/;
 const BANX = /현금|최고|(?<![사참])고가|비싸게|최저|1위|전문가|완벽|24시|베테랑|후기|보증(?!금)|환불|승인(률| 가능|됩니다|해)|금리|무조건|전액|\d[\d,]*\s*(원|만원|만 원|%|건|대|년 경력|분 ?안|시간 ?안)|\d[\d,]*\s*(개 ?단지|세대)|당일|저신용|신용회복|파산|할부 ?구입|["“”?]/;
 const bad = (s: string) => MONEY.test(s) || MEMO.test(s) || PHONE.test(s) || TERM.test(s) || BANX.test(s) || TRANSIT.test(s);
 const KINDS: [string, RegExp][] = [['조기폐차', /조기폐차/], ['원부', /원부|발급기|무인/], ['항만', /항만|물동량|부두|당진항|인천항|평택항/], ['창구', /창구|사업소|사무소|위치|가는 길|오시는/], ['수출말소', /수출|말소/], ['이전', /이전등록|이전/], ['창구', /등록과|담당|부서|민원실|출장소|분소|청사|버스|마감/]];
+const ORGADDR = /^([^,]{2,30}?(?:청|사업소|센터|민원실|과|팀)(?:\([^()]*\))?),?\s+(?=(?:경기도|충청남도|충청북도|인천광역시|\S+[시군구])\s)/;
 const LABEL = /^(공고일|공고|말소 기한|이전 기한|기한|담당부서|(?:구청|군청|시청|사업소|청사) 주소|(?:민원실 )?이용시간|(?:매도인|매수인|양도인|양수인) (?:서류|구비)|주소|대상|신청|접수처|담당|담당 부서|부서 위치|처리 관청|구비서류|오시는길|대중교통|자가용|운영시간|위치|접수(?= ?\d)|신청기간|접수기간|기간)\s+(?![은는이가])/;
 function cleanItem(it: Record<string, string>): Fact | null {
   const stripPar = (t: string) => t.replace(/\s*\(([^()]*)\)/g, (x, inner) => (bad(inner) || /^우\)?$|^\d{5}$|내선/.test(inner) ? '' : x));
@@ -113,6 +114,7 @@ function cleanItem(it: Record<string, string>): Fact | null {
     .replace(/(\d{4})\.\s(\d{1,2})\.\s(\d{1,2})\.?/g, '$1년 $2월 $3일').replace(/(\d{1,2})\.\s(\d{1,2})\.(?=[\s(~])/g, '$1월 $2일').replace(/\s+/g, ' ');
   const out: string[] = [];
   for (let s of t.split(/(?<=[가-힣)\]'’0-9]\.)\s+/)) {
+    s = s.replace(/(\S)하고 (?:연락처|전화)\s*☎?.*$/, '$1한다');   // '…을 담당하고 연락처 ☎ …' 는 전화 꼬리만 뗀다
     s = stripPar(s.trim().replace(/\.$/, '')).trim().replace(/^'([^']*)'$/, '$1').replace(/\.$/, '').replace(/,?\s*우편번호 \d{5}|\(우 \d{5}\)\s*/g, '');
     if ((s.match(/\(/g) || []).length !== (s.match(/\)/g) || []).length || (s.match(/'/g) || []).length % 2 || /, \d{4}$|^\(/.test(s)) continue;   // 잘린 문장·내선 번호 토막
     if (!s) continue;
@@ -122,6 +124,9 @@ function cleanItem(it: Record<string, string>): Fact | null {
       if (!keep.length || bad(parts[0])) continue;
       s = keep.join(', ');
     }
+    s = s.replace(/^(\S+?)안내 쪽:\s*담당\s+/, '$1 담당은 ');   // '자동차등록안내 쪽: 담당 차량등록팀' → '자동차등록 담당은 차량등록팀'
+    { const r = s.replace(/^\S+안내 쪽:\s*/, ''); if (r !== s && ORGADDR.test(r)) s = r; }
+    s = s.replace(ORGADDR, '$1 주소는 ').replace(/(\S*안내) 쪽(?=[:은에의도 ])/g, '$1');   // '진천군청 충청북도 …' → '진천군청 주소는 충청북도 …', '상시 안내 쪽:' → '상시 안내:'
     s = s.replace(/^공통:\s*/, '공통 서류: ').replace(/^([^,:()]{1,20}):\s+/, (x: string, l: string, _o: number, str: string) => (/^[^,]{1,14}[은는] /.test(str.slice(x.length)) ? '' : `${j(l, '은')} `)).replace(LABEL, (x: string, l: string, _o: number, str: string) => (/^[^,]{1,14}[은는] /.test(str.slice(x.length)) ? '' : `${j(l, '은')} `));   // '처리 관청 수출 말소는 …' 처럼 뒤에 주제어가 또 오면 앞 꼬리표를 뗀다
     s = s.replace(/^(접수|신청)[은는] (\S+)[은는] /, '$2 $1는 ').replace(/(등록|말소|상식|폐차) 쪽(의)? /g, '$1 안내$2 ');
     s = s.replace(/^(\S+ 쪽)은 (?=[^,]{1,25}[은는] )/, '$1에는 ');
@@ -175,6 +180,8 @@ const FACT_WORDS: Record<string, string> = {
   창구: '중고차매매 중고차매입 중고차판매 내차팔기 중고차팔기 중고차수출 수출차매입', 이전: '중고차매매 중고차매입 중고차판매 내차팔기',
   원부: '중고차매매 중고차매입 내차팔기 중고차견적', 조기폐차: '중고차매입 내차팔기 중고차팔기 차량매입 중고차수출 수출차매입', 수출말소: '중고차수출 수출차매입', 항만: '중고차수출',
 };
+// 뜻이 겹쳐 한 쪽에 같이 실으면 같은 말이 되풀이되는 주제 묶음(절·맨 아래 질문 모두). visitQ = 맨 아래 방문 질문
+const EXCL: string[][] = [['asis', 'wash', 'interior'], ['after', 'only'], ['after', 'valid'], ['wonbu', 'chenap'], ['wonbu', 'halbu'], ['ins', 'done'], ['docs', 'ingam'], ['pay', 'order'], ['fine', 'tax'], ['accident', 'exterior'], ['place', 'visitQ'], ['xcompare', 'xdiff']];
 const G: Record<string, string> = { 매입: 'B', 수출: 'X', '시세·견적': 'S', 매매: 'T' };
 interface Ctx { n: (key: string, V: number) => number; cityUse: Map<string, number>; qUsed: Set<string>; desc: Set<string> }
 const WDIR = path.join(process.cwd(), 'content', 'pages');
@@ -244,6 +251,7 @@ function compose(p: Page, ctx: Ctx): Combo3 {
   const mine = (ss: string[]) => { const m = ss.filter((x) => /수출|말소/.test(x) === (g === 'X')); return m.length ? m : ss; };
   const facts = (FACTS[p.city] || []).map((f) => (g !== 'X' || (f.kinds.includes('수출말소') && f.kinds.includes('이전')) ? { ...f, sents: mine(f.sents) } : f)).filter((f) => (g === 'X' ? !(f.kinds[0] === '이전' && f.kinds.length === 1) : !f.kinds.every((k) => k === '수출말소' || k === '항만') && !/수출/.test(f.title)));
   const kindOf = (f: Fact) => (f.kinds.includes('이전') && f.kinds.includes('수출말소') && f.kinds[0] !== '창구' ? (g === 'X' ? '수출말소' : '이전') : f.kinds[0]);
+  if (g === 'X') for (let i = facts.length - 1; i >= 0; i--) if (kindOf(facts[i]) === '수출말소' && !facts[i].sents.some((x) => /수출/.test(x))) facts.splice(i, 1);   // 폐차 말소 안내(수출 문장 없음)를 '수출말소 서류' 절로 쓰지 않는다
   const ds = (reg?.dongs || []).filter((x) => x !== p.label).slice(H('ds') % 3, (H('ds') % 3) + 2).join(', ');
   let cur: Fact | undefined;
   const dv: Record<string, string | undefined> = {};
@@ -354,7 +362,8 @@ function compose(p: Page, ctx: Ctx): Combo3 {
     secs.splice(Math.min(secs.length, 1 + (H('dpos') % 2)), 0, { id: 'D', h, p: `${a.join(' ')}\n${b.join(' ')}` });
   }
   const usedT = new Set([angle.t?.id]);
-  const restT = () => least(topics.filter((t) => !usedT.has(t.id) && !(t.id === 'scrap' && [...shown].some((f) => f.kinds.includes('조기폐차')))), (t) => `S:${t.id}`, 'sec');
+  const clash = (id: string) => EXCL.some((gr) => gr.includes(id) && gr.some((x) => x !== id && usedT.has(x)));
+  const restT = () => least(topics.filter((t) => !usedT.has(t.id) && !clash(t.id) && !(t.id === 'scrap' && [...shown].some((f) => f.kinds.includes('조기폐차')))), (t) => `S:${t.id}`, 'sec');
   const restF = () => least(facts.filter((f) => !shown.has(f)), (f) => `F:${f.title}`, 'f1');
   const closing = H('close') % 3 === 0 && !low;
   const total = () => nsp([lead, sum2, ...secs.flatMap((s) => [s.h[0], s.p])].join('')) + 420;   // 420 = 요약 나머지 + 맨 아래 질문 3개 어림
@@ -381,15 +390,20 @@ function compose(p: Page, ctx: Ctx): Combo3 {
   cur = undefined;
   if (p.unit !== '시·도' && (ds || isDong) && H('fv') % 3 !== 0 && !low) {
     const V = isDong ? POOL.visitDong : POOL.visitCity; const k = H('vq') % V.q.length;
+    usedT.add('visitQ');   // 방문 질문이 들어가면 '지하 주차장' 질문(place)은 뺀다
     faq.push({ q: fill(V.q[k]), a: para(`visit:${isDong ? 'd' : 'c'}${k}`, isDong ? [V.a[0], V.a[1], V.a[k === 1 ? 2 : k === 2 ? 3 : 2 + (H('va') % 2)]] : k === 2 ? [V.a[2], V.a[1], V.a[3]] : [V.a[0], V.a[1], V.a[3]]) });
   }
-  for (const t of restT()) { if (faq.length >= nF) break; if (faq.some((x) => x.q === t.fq)) continue; usedT.add(t.id); use(`S:${t.id}`); faq.push({ q: t.fq, a: para(`T:${t.id}:fa`, t.fa) }); }
+  for (const t of restT()) { if (faq.length >= nF) break; if (faq.some((x) => x.q === t.fq) || clash(t.id)) continue; usedT.add(t.id); use(`S:${t.id}`); faq.push({ q: t.fq, a: para(`T:${t.id}:fa`, t.fa) }); }
   if (faq.length > 1) faq.splice(H('fo') % faq.length, 0, faq.shift()!);
 
   // 4) 요약·설명
   const key = low ? 'L' : g;
   const sk = POOL.sumKw[key], ss = POOL.sumStep[key];
-  const k1 = H('sk') % sk.length, k2 = H('ss') % ss.length;
+  const KEYW = /차종|연식|주행거리|대금|이전|명의|압류|저당|말소|원부|출장비|비용|서류|변속기|보험|범위|팔지/g;
+  const kw = (x: string) => new Set(fill(x).match(KEYW) || []);
+  const s2 = kw(sum2), same = (x: string) => [...kw(x)].filter((w) => s2.has(w)).length;
+  const pick = (xs: string[], salt: string) => xs.map((x, i) => ({ i, c: same(x), h: (H(salt) + i) % xs.length })).sort((a, b) => a.c - b.c || a.h - b.h)[0].i;
+  const k1 = pick(sk, 'sk'), k2 = pick(ss, 'ss');
   cur = angle.f;
   const summary = `${slot(`sumKw:${key}${k1}`, sk[k1])} ${sum2} ${slot(`sumStep:${key}${k2}`, ss[k2])}`;
   const tone = (t: string) => (yo ? toYo(t) : t);

@@ -77,6 +77,7 @@ for (const p of pages) {
   if (p.word !== '저신용중고차' && /저신용|신용회복|파산|할부 ?구입/.test(full)) e.push('저신용낱말');
   const al = tx.flatMap(sents); if (new Set(al).size !== al.length) e.push(`같은문장두번 | ${al.find((s, i) => al.indexOf(s) !== i)}`);
   if (/당일/.test(full + w.h1sub)) e.push('당일');
+  { const hd = [...sents(w.lead), ...sents(w.summary), ...sec.map((x) => sents(flat(x.p))[0] || ''), ...faq.map((x) => sents(x.a)[0] || '')].find((s) => /^(을|를|가|은|는|도|와|과|에|에서|으로|로|및|그리고|하고|이고|이며)\s|^\S*(하고|되고|있고|없고|하며|이며|가능하고),|^[가-힣]+ 수 (있고|없고),|^(가능하고|됩니다|합니다)/.test(s)); if (hd) e.push(`주어없는시작 | ${hd}`); }   // 조각을 이은 문장이 조사·연결어미로 시작하는 것(summary 둘째 문장 = 질문 답 첫 문장)
   if (/\{[a-z]+|\[[^\]]*\||\]|undefined|NaN|\u0001|\+ /.test(full + w.h1sub)) e.push(`자리표남음 …${((full + w.h1sub).match(/.{0,12}(\{[a-z]+|\[|\]|undefined|NaN|\+ ).{0,8}/) || [''])[0]}`);
   if (/니다 [가-힣]/.test(tx.join(' ').replace(/니다\. /g, ''))) e.push(`이어붙이기실패 …${(tx.join(' ').match(/.{0,10}니다 [가-힣].{0,6}/) || [''])[0]}`);
   if (/(을를|를을|은는|는은|으로로|  |\.\.| ,|이에요요|예요요)/.test(full)) e.push(`조사의심 …${(full.match(/.{0,10}(을를|를을|은는|는은|으로로|  |\.\.| ,).{0,6}/) || [''])[0]}`);
