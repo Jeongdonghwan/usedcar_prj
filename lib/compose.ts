@@ -5,6 +5,11 @@ import { Page, writtenDate, writtenFile } from './data';
 import { CONTACT, kwTitle } from './site';
 import { SVC } from './svc';
 import { composed } from './combo';
+import { composed3 } from './combo3';
+
+// 새 조합기(lib/combo3.ts, v 3 형식)를 쓰는 묶음: 이 차수 이상의 쪽만. 1차(이미 공개된 쪽)는 옛 조합기 그대로 — 본문·제목이 바뀌지 않게.
+// 전부 새 조합기로 바꾸려면 1, 전부 옛 조합기로 되돌리려면 99.
+export const COMBO3_FROM_WAVE = 2;
 
 export { SVC, SVC_ORDER } from './svc';
 
@@ -27,7 +32,7 @@ function describe(p: Page, sub: string): string {
 const cache = new Map<string, ReturnType<typeof build>>();
 function build(p: Page) {
   const w: { v?: number; desc?: string; h1sub: string; lead: string; summary: string; sections: { h: string; p: string }[]; faq: { q: string; a: string }[] } =
-    writtenDate(p) ? JSON.parse(fs.readFileSync(writtenFile(p), 'utf8')) : composed(p);
+    writtenDate(p) ? JSON.parse(fs.readFileSync(writtenFile(p), 'utf8')) : p.wave >= COMBO3_FROM_WAVE ? composed3(p) : composed(p);
   const svc = SVC[p.service];
   const facts: [string, string][] = [
     ['상담', svc.one],
