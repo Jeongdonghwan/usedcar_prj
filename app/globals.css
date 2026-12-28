@@ -457,3 +457,10 @@ body:has(.hero-l) .mn>summary{border-color:rgba(11,38,48,.4)}
 @media (max-width:900px){
   .hero-l .hero-in{align-items:stretch}
 }
+
+/* 메인 표창장 (사용자가 준 사진, 2026-12-28) */
+.award{display:grid;grid-template-columns:220px 1fr;gap:28px;align-items:center;margin-top:40px;padding:24px;border-radius:24px;background:var(--pbg)}
+.award img{width:100%;height:auto;border-radius:10px}
+.award figcaption{font-size:16px;line-height:1.7;color:var(--sub)}
+.award figcaption b{display:block;font-size:22px;font-weight:800;color:var(--ink,inherit);letter-spacing:-.03em;margin-bottom:6px}
+@media(max-width:720px){.award{grid-template-columns:1fr;gap:16px;padding:18px}.award img{max-width:260px;margin:0 auto}}

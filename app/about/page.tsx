@@ -23,7 +23,7 @@ export default function About() {
       <div className="wrap hub about">
         <img src="/img/owner.webp" alt={`${BRAND} 대표 배순식`} width={800} height={950} />
         <div>
-          <h2>하는 일</h2>
+          <h2>타던 차, 이렇게 정리해 드립니다</h2>
           <div className="p">{BRAND}는 타던 차를 사들이는 매입과 수출 견적을 상담합니다. 차가 있는 곳으로 방문해 무료로 견적을 내고, 매입하면 현장에서 대금을 드리며 그날 명의 이전까지 마칩니다.</div>
           <div className="p">{REGIONS} 지역의 문의를 이 사이트에 지역별로 정리했고, 전국 출장 견적 상담도 받습니다. 유튜브 채널 배감독TV(중고차감독)를 함께 운영합니다.</div>
           <h2>사업자 정보</h2>

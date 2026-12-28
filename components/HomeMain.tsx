@@ -5,7 +5,7 @@ import { JsonLd, IconPhone, IconArrow, IconCheck, Lb, Cta, DocsTable, EXTRA_KW, 
 import Video from './Video';
 import { BRAND, CONTACT, KAKAO, YOUTUBE, REGIONS, SITE_URL, shareMeta, tel, VIDEO_NAME, kwMeta } from '../lib/site';
 import { SVC, PREP } from '../lib/svc';
-import { BOARDS, GUIDE_PATH, FAQ_PATH, OPEN_PAGES, SIDO, openCities, cityEncodedPath, pageEncodedPath } from '../lib/data';
+import { BOARDS, GUIDE_PATH, FAQ_PATH, OPEN_PAGES, openCities, cityEncodedPath, pageEncodedPath } from '../lib/data';
 import { faqJsonLd, itemListJsonLd } from '../lib/jsonld';
 
 const THREE: [string, string][] = [
@@ -19,11 +19,18 @@ const FLOW: [string, string][] = [
   ['현장 대금 지급', '금액에 동의하시면 그 자리에서 대금을 드립니다. 양도증명서에 날짜와 금액을 적고 서명합니다.'],
   ['명의 이전 또는 말소', '국내 매입은 당일 이전등록, 수출은 말소등록으로 마무리하고 끝나면 결과를 알려 드립니다.'],
 ];
-const TILES: [string, string, string, string][] = [
-  ['매입', 'tile-a', BOARDS[1].path, '지역별 중고차매입 보기'],
-  ['수출', 'tile-b', BOARDS[2].path, '지역별 중고차수출 보기'],
-  ['시세·견적', 'tile-c', GUIDE_PATH, '견적 받는 순서 보기'],
-  ['매매', 'tile-d', FAQ_PATH, '서류·이전 질문 보기'],
+// 다섯째 칸: 메인에만 쓰는 말하듯 쓴 설명(사용자 2026-12-28 — '~하는 일' 꼴 설명이 AI 같다). 키워드 페이지의 SVC.one 은 그대로.
+const TILES: [string, string, string, string, string][] = [
+  ['매입', 'tile-a', BOARDS[1].path, '지역별 중고차매입 보기', '타던 차는 계신 곳으로 가서 보고 그 자리에서 견적을 말씀드립니다. 금액이 맞으면 그날 매입하고 명의 이전까지 끝냅니다.'],
+  ['수출', 'tile-b', BOARDS[2].path, '지역별 중고차수출 보기', '국내에서 팔기 어려운 차는 수출 견적으로 따로 봐 드립니다. 매입한 뒤 말소등록까지 저희가 마무리합니다.'],
+  ['시세·견적', 'tile-c', GUIDE_PATH, '견적 받는 순서 보기', '내 차를 지금 팔면 얼마쯤 나올지 궁금하실 때 전화 주세요. 통화로 범위를 말씀드리고, 금액은 차를 본 뒤에 알려 드립니다.'],
+  ['매매', 'tile-d', FAQ_PATH, '서류·이전 질문 보기', '명의 이전이나 서류, 압류·저당처럼 차를 정리하다 막히는 부분은 전화로 먼저 물어보셔도 됩니다.'],
+];
+// 메인 지역 묶음(사용자 2026-12-28): 경기도·충청도(충남+충북)·인천. 셋째 칸은 목록에 꼭 보일 시 이름.
+const AREAS: [string, string[], string[]][] = [
+  ['경기도', ['경기'], ['수원', '안양', '고양']],
+  ['충청도', ['충남', '충북'], ['천안', '예산', '홍성', '보령', '청주', '세종', '대전']],
+  ['인천', ['인천'], []],
 ];
 const FAQS = ['매입', '수출', '시세·견적', '매매'].flatMap((k) => SVC[k].qa.slice(0, 2));
 
@@ -91,19 +98,23 @@ export default function HomeMain({ variant = 'a' }: { variant?: 'a' | 'b' }) {
               {THREE.map(([h, t], i) => <li key={h} data-reveal><i className="sf">{`0${i + 1}`}</i><div><h3>{h}</h3><div className="t">{t}</div></div></li>)}
             </ol>
           </div>
+          <figure className="award" data-reveal>
+            <img src="/img/award.webp" alt={`${BRAND} 대표 배순식 국토교통부장관 표창장 (2016년 11월 14일, 제30회 육운의 날)`} width={774} height={1078} loading="lazy" />
+            <figcaption><b>국토교통부장관 표창</b>2016년 11월 14일, 제30회 육운의 날에 대표 배순식이 국토교통부장관 표창을 받았습니다.</figcaption>
+          </figure>
         </div>
       </section>}
 
       <section className="sec sec-a">
         <div className="wrap">
-          <div className="sec-h"><div><Lb>What we do</Lb><h2 className="h2">이런 일로 전화 주시면 됩니다</h2></div></div>
+          <div className="sec-h"><div><Lb>What we do</Lb><h2 className="h2">이럴 때 전화 주세요</h2></div></div>
           <div className="jobs">
-            {TILES.map(([k, , href, go], i) => {
+            {TILES.map(([k, , href, go, say], i) => {
               const kw = top.find((p) => p.service === k);
               return (
                 <div key={k} className="job" data-reveal>
                   <h3><i className="sf" aria-hidden="true">{`0${i + 1}`}</i>{SVC[k].name}</h3>
-                  <div className="t">{SVC[k].one}</div>
+                  <div className="t">{say}</div>
                   <ul>{SVC[k].gear.split(' · ').map((x) => <li key={x}><IconCheck />{x}</li>)}</ul>
                   <div className="ls">
                     <a className="btn btn-p" href={href}>{go}<IconArrow /></a>
@@ -152,12 +163,21 @@ export default function HomeMain({ variant = 'a' }: { variant?: 'a' | 'b' }) {
               <div className="board" key={no} data-reveal>
                 <div className="board-h"><h3>{BOARDS[no].name}</h3><a className="more" href={BOARDS[no].path}>목록 전체 보기<IconArrow /></a></div>
                 <div className="areas">
-                  {SIDO.filter((s) => openCities(no, s).length).map((s) => (
-                    <div className="area-r" key={s}>
-                      <h4><a href={cityEncodedPath(no, s)}>{s}</a></h4>
-                      <div className="links">{((l) => (l.length ? l : [s]))(openCities(no, s).filter((c) => c !== s)).map((c) => <a key={c} href={cityEncodedPath(no, c)}>{c}</a>)}</div>
-                    </div>
-                  ))}
+                  {AREAS.map(([name, sidos, add]) => {
+                    const open = sidos.flatMap((s) => openCities(no, s).filter((c) => c !== s));
+                    const head = sidos.find((s) => openCities(no, s).length);
+                    // 구로 나뉜 시(고양 덕양 등)는 시 이름 하나로 묶고, 아직 열지 않은 곳은 링크 없이 이름만 보인다
+                    const chips: [string, string?][] = [
+                      ...open.filter((c) => !add.some((a) => c.startsWith(a + ' '))).map((c): [string, string] => [c, cityEncodedPath(no, c)]),
+                      ...add.filter((a) => !open.includes(a)).map((a): [string, string?] => { const c = open.find((x) => x.startsWith(a + ' ')); return [a, c && cityEncodedPath(no, c)]; }),
+                    ];
+                    return (
+                      <div className="area-r" key={name}>
+                        <h4>{head ? <a href={cityEncodedPath(no, head)}>{name}</a> : name}</h4>
+                        <div className="links">{(chips.length ? chips : [[name, head && cityEncodedPath(no, head)] as [string, string?]]).map(([c, h]) => <a key={c} href={h}>{c}</a>)}</div>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             ))}
