@@ -15,7 +15,7 @@ def dong():
     out = {}
     for k, d in json.load(open(ROOT / 'data/dong-facts.json', encoding='utf-8')).items():
         c = [{'이름': x['이름'], '주소': x['주소']} for x in d.get('행정복지센터', []) if '이름' in x.get('근거', '')]
-        m = [{'설치장소': x['설치장소'], '설치위치': x.get('설치위치'), '주소': x['주소'], '지번주소': x.get('지번주소'), '자동차등록원부': '없음' not in x.get('발급 서류 메모', '없음'), '자료 기준일': x.get('자료 기준일')} for x in d.get('발급기', []) if x.get('범위') == '그 동 주소']
+        m = [{'설치장소': x['설치장소'], '설치위치': x.get('설치위치'), '주소': x['주소'], '지번주소': x.get('지번주소'), '자동차등록원부': '없음' not in x.get('발급 서류 메모', '없음'), '자료 기준일': x.get('자료 기준일')} for x in d.get('발급기', []) if x.get('범위') in ('그 동 주소', '그 리 주소')]
         if c or m: out[k] = {'행정복지센터': c, '무인민원발급기': m, '행정동': d.get('행정동', [])}
     return out
 def todo():

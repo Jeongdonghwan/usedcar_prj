@@ -151,6 +151,13 @@ def check(a=1, c=10**9):
     return ok, bad
 if __name__ == '__main__':
     sys.stdout.reconfigure(encoding='utf-8')
+    if len(sys.argv) > 2 and sys.argv[1] == '--city':   # 그 지역 글의 미달만 전부 보여 준다: check_written.py --city "안산 단원"
+        ok, bad = check()
+        kws = {p['kw'] for p in json.load(open(ROOT / 'data/site-pages.json', encoding='utf-8'))['pages'] if p['city'] == sys.argv[2]}
+        mine = [b for b in bad if b.split(': ')[0].split(' ', 1)[1] in kws]
+        print(f'전체 {len(ok) + len(bad)}쪽 · 미달 {len(bad)} | {sys.argv[2]} 미달 {len(mine)}')
+        for b in mine: print(' -', b)
+        sys.exit(1 if mine else 0)
     ok, bad = check(*((int(sys.argv[1]), int(sys.argv[2])) if len(sys.argv) > 2 else ()))
     print(f'점검 {len(ok) + len(bad)}쪽 · 통과 {len(ok)} · 미달 {len(bad)}')
     for b in bad[:60]: print(' -', b)
