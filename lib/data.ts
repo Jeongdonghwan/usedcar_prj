@@ -57,7 +57,7 @@ export const openCities = (no: number, sido?: string) => (sido ? CITIES[sido] : 
 export const cityOf = (no: number, slug: string) => { let k = slug; try { k = decodeURIComponent(slug); } catch {} return openCities(no).find((c) => citySlug(c) === k); };
 export const cityPages = (no: number, city: string) => OPEN_PAGES.filter((p) => p.board === no && p.city === city);
 // 허브(시·도, 시·군 목록)의 이름 — 키워드 글('군포 중고차수출')과 같은 말로 시작하지 않게 한다(2026-12-28)
-export const hubName = (no: number, c: string) => `${c} ${SIDO.includes(c) ? '시·군별' : '동네별'} ${no === 1 ? '매입' : '수출'} 안내`;
+export const hubName = (no: number, c: string) => `${c} ${SIDO.includes(c) ? '시·군별' : '동네별'} ${no === 1 ? '중고차매입' : '중고차수출'}`;
 // 열린 글이 3개가 안 되는 목록은 주소·경로에는 두고 noindex + 사이트맵 제외. 3개가 되면 저절로 풀린다.
 export const hubPageCount = (no: number, c: string) => OPEN_PAGES.filter((p) => p.board === no && (p.city === c || (SIDO.includes(c) && p.sido === c))).length;
 export const hubIndexed = (no: number, c: string) => hubPageCount(no, c) >= 3;

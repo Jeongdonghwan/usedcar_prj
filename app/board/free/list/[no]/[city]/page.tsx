@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { JsonLd, Crumbs, Cta, IconPhone } from '../../../../../../components/Common';
 import { CONTACT, SITE_URL, shareMeta, tel, BRAND } from '../../../../../../lib/site';
 import { BOARDS, SIDO, openCities, cityOf, cityPages, citySlug, cityEncodedPath, pageEncodedPath, sidoOf, hubName, hubIndexed, GUIDE_PATH, FAQ_PATH } from '../../../../../../lib/data';
-import { hubMeta, hubSummary } from '../../../../../../lib/hub';
+import { hubMeta, hubSummary, hubKids } from '../../../../../../lib/hub';
 import { breadcrumbJsonLd, itemListJsonLd } from '../../../../../../lib/jsonld';
 
 export const dynamicParams = false;
@@ -13,7 +13,7 @@ export const generateStaticParams = () => [1, 2].flatMap((no) => openCities(no).
 export function generateMetadata({ params }: { params: { no: string; city: string } }): Metadata {
   const no = Number(params.no), c = cityOf(no, params.city);
   if (!c) return {};
-  const m = hubMeta(no, c, hubName(no, c)), url = `${SITE_URL}${cityEncodedPath(no, c)}`;
+  const m = hubMeta(no, c, SIDO.includes(c) ? openCities(no, c) : [...new Set(hubKids(c))]), url = `${SITE_URL}${cityEncodedPath(no, c)}`;
   return { ...m, alternates: { canonical: url }, ...(hubIndexed(no, c) ? {} : { robots: { index: false, follow: true } }), ...shareMeta(`hub-${no}-${citySlug(c)}`, `${hubName(no, c)} - ${BRAND}`, { ...m, url }) };
 }
 
