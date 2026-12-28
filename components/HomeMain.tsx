@@ -104,16 +104,9 @@ export default function HomeMain({ variant = 'a' }: { variant?: 'a' | 'b' }) {
       {/* 표창 — 표창장에 적힌 말만 쓴다(FACTS.md). AWARD_V=b 는 시안 비교용 */}
       {variant === 'a' && <section className={`awd awd-${process.env.AWARD_V === 'b' ? 'b' : 'a'}`}>
         <div className="wrap awd-g">
-          <h2 className="awd-h">국토교통부장관 표창</h2>
+          <h2 className="awd-h">국토교통부장관 표창,<br />믿음직한 배감독은 다릅니다</h2>
           <img className="awd-img" src="/img/award-full.webp" alt={`${BRAND} 대표 배순식 국토교통부장관 표창장과 케이스 (2016년 11월 14일, 제30회 육운의 날)`} width={1618} height={1078} loading="lazy" />
-          <div className="awd-t">
-            <blockquote>귀하는 평소 맡은바 직무에 정려하여 왔으며, 특히 국토교통업무발전에 기여한 공이 크므로 제30회 육운의 날을 맞이하여 이에 표창합니다.</blockquote>
-            <dl>
-              <div><dt>받은 사람</dt><dd>대표 배순식</dd></div>
-              <div><dt>받은 날</dt><dd>2016년 11월 14일</dd></div>
-              <div><dt>행사</dt><dd>제30회 육운의 날</dd></div>
-            </dl>
-          </div>
+          <p className="awd-t">대표 배순식이 2016년 11월 14일, 제30회 육운의 날에 국토교통부장관 표창을 받았습니다.</p>
         </div>
       </section>}
 
