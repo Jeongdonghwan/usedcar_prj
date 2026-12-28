@@ -6,6 +6,7 @@ import path from 'path';
 import queue from '../data/written.json';
 import numbered from '../data/numbered.json';
 import { OPEN_WAVE, BUILD_DATE } from './site';
+import hold from '../data/hold.json';
 
 export interface Page {
   n: number; no: number; kw: string; slug: string; label: string; place: string; city: string;
@@ -28,7 +29,9 @@ const NUM = new Map((numbered.items as { no: number; slug: string; date: string 
 const numPath = (p: Page) => (NUM.has(p.slug) ? `/board/faq/list.html?board_no=${NUM.get(p.slug)}` : '');
 export const writtenDate = (p: Page) => WDATE.get(p.slug);   // 새로 쓴 글의 공개일(없으면 조합기 글)
 export const writtenFile = (p: Page) => path.join(WDIR, `${p.slug}.json`);
-export const OPEN_PAGES = ALL_PAGES.filter((p) => p.wave <= OPEN_WAVE || WDATE.has(p.slug));
+// data/hold.json: 묶음이 열려도 닫아 두는 쪽(2026-12-28 사용자 지시 — 5,000쪽만 열고 나머지는 차차)
+const HOLD = new Set((hold.slugs as string[]).map((x) => x.normalize('NFC')));
+export const OPEN_PAGES = ALL_PAGES.filter((p) => !HOLD.has(p.slug) && (p.wave <= OPEN_WAVE || WDATE.has(p.slug)));
 
 // 예전 도메인에서 살아 있던 주소 4개(data/legacy-urls.json) — 글자 그대로 쓴다. 정적 파일 이름·nginx 규칙은 scripts/postbuild.py·scripts/nginx-legacy.conf
 export const BOARDS: Record<number, { name: string; short: string; path: string }> = {
