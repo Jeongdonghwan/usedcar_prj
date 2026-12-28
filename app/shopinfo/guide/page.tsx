@@ -7,7 +7,7 @@ import { SVC, SVC_ORDER, PREP } from '../../../lib/svc';
 import { breadcrumbJsonLd, faqJsonLd } from '../../../lib/jsonld';
 
 const T = `중고차매입·중고차수출 절차, 출장 견적부터 명의 이전 | ${BRAND}`;
-const D = `${REGIONS} 중고차매입·중고차수출 절차. 무료 출장 견적, 현장 대금 지급, 당일 이전, 수출 말소와 서류. 전화 ${CONTACT.phone}`;
+const D = `${REGIONS} 중고차매입·중고차수출 절차. 무료 출장 견적, 현장 대금 지급, 당일 이전, 수출 말소와 서류, 내차팔기 준비물. ${BRAND}`;
 export const metadata: Metadata = {
   title: T, description: D, alternates: { canonical: `${SITE_URL}${GUIDE_PATH}` },
   ...shareMeta('guide', `이용 안내 - ${BRAND}`, { title: T, description: D, url: `${SITE_URL}${GUIDE_PATH}` }),

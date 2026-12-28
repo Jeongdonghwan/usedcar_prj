@@ -4,7 +4,7 @@ import HomeMain from '../components/HomeMain';
 import { BRAND, CONTACT, REGIONS, SITE_URL, shareMeta, kwMeta } from '../lib/site';
 
 const TITLE = `${REGIONS} 중고차매입·중고차수출, 무료 출장 견적 | ${BRAND}`;
-const DESC = `${REGIONS} 중고차매입·내차팔기·중고차수출. 차가 있는 곳에서 무료로 견적을 내고 현장에서 대금을 드립니다. 전화 ${CONTACT.phone}`;
+const DESC = `${REGIONS} 중고차매입·내차팔기·중고차수출. 차가 있는 곳에서 무료로 견적을 내고 현장에서 대금을 드립니다. 중고차시세 상담, ${BRAND}`;
 export const metadata: Metadata = {
   title: TITLE, description: DESC, alternates: { canonical: '/' },
   keywords: kwMeta(['경기', '충남', '충북', '인천']),

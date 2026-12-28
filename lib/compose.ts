@@ -2,7 +2,7 @@
 //   (분류 줄 → h1(키워드+수식어) → 설명 → 핵심 요약 + 정보 칸 4 → 번호 절 8 → FAQ 5 → 관련 링크)에 싣고 title·description 을 조립한다.
 import fs from 'fs';
 import { Page, writtenDate, writtenFile } from './data';
-import { CONTACT, kwTitle } from './site';
+import { BRAND, CONTACT, kwTitle } from './site';
 import { SVC } from './svc';
 import { composed } from './combo';
 import { composed3 } from './combo3';
@@ -13,12 +13,12 @@ export const COMBO3_FROM_WAVE = 2;
 
 export { SVC, SVC_ORDER } from './svc';
 
-// description 45~80자(§5-3): 키워드 → 같은 묶음의 다른 검색어 1~3개 → 이 쪽 사실(h1 수식어) → 전화
+// description 45~80자(§5-3): 키워드 → 같은 묶음의 다른 검색어 1~3개 → 이 쪽 사실(h1 수식어) → 상호(전화번호는 적지 않는다)
 function describe(p: Page, sub: string): string {
   const skip = (x: string) => p.kw.includes(x) || p.word.includes(x) || x.includes(p.word);
   let rels = SVC[p.service].words.filter((x) => !skip(x));
   if (rels.length < 2) rels = [...rels, ...['중고차매입', '내차팔기', '중고차수출'].filter((x) => !skip(x) && !rels.includes(x))];
-  const tail = `전화 ${CONTACT.phone}`;
+  const tail = BRAND;   // 전화번호는 description 에 적지 않는다(사용자 2026-12-28: 검색 결과에서 가려진다)
   // 채움 문구는 수식어(sub)에 이미 나온 낱말을 되풀이하지 않는 것으로 고른다
   const fill = ` ${[['출장', '견적', '상담'], ['방문', '차가', '곳'], ['카카오톡', '보내']].map((ks, i) => [ks, ['무료 출장 견적으로 상담합니다.', '차가 있는 곳으로 방문합니다.', '카카오톡으로 사진을 보내셔도 됩니다.'][i]] as const).find(([ks]) => !(ks as readonly string[]).some((k) => sub.includes(k) || rels.slice(0, 3).join().includes(k)))?.[1] ?? ''} `.replace(/^ +$/, ' ');
   let best = `${p.kw} — ${sub}. ${tail}`;

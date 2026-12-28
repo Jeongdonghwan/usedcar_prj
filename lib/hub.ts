@@ -16,7 +16,7 @@ const T: Record<number, string[]> = {
 };
 // 시·군·시·도 목록(허브) — seo-meta: 지역 여러 곳 + 검색어로 채운다. 키워드 글('군포 중고차수출')과 같은 말로 시작하지 않게 지역 뒤에 그 안의 동(시·도는 시·군) 이름을 먼저 둔다. kids = 그 지역 안의 동·시·군 이름(많은 순)
 export function hubMeta(no: number, place: string, kids?: string[]) {
-  const tel = `전화 ${CONTACT.phone}`;
+  const tel = BRAND;   // 전화번호는 description 에 적지 않는다(사용자 2026-12-28)
   if (kids) {
     const ks = [...new Set(kids.filter((k) => k !== place && !k.includes('·')).map((k) => (k.startsWith(`${place} `) ? k.slice(place.length + 1) : k)))].slice(0, 8);
     const regs = (n: number) => (ks.length ? `${place} ${ks.slice(0, n).join('·')}` : `${place} 동네별`);

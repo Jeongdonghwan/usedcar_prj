@@ -9,7 +9,7 @@ import { breadcrumbJsonLd, faqJsonLd, webPageJsonLd } from '../../lib/jsonld';
 
 const SUB = '무료 출장 견적·당일 매입';
 const T = `${EXTRA_KW} ${SUB}`;
-const D = `${EXTRA_KW} — ${REGIONS} 중고차 매입·수출 견적을 차가 있는 곳으로 방문해 상담합니다. 전화 ${CONTACT.phone}`;
+const D = `${EXTRA_KW} — ${REGIONS} 중고차 매입·수출 견적을 차가 있는 곳으로 방문해 상담합니다. 내차팔기·중고차시세 문의`;
 export const metadata: Metadata = {
   title: T, description: D, keywords: [EXTRA_KW, '중고차매입', '중고차수출', '중고차견적', '내차팔기'].join(', '),
   alternates: { canonical: `${SITE_URL}${EXTRA_PATH}` },

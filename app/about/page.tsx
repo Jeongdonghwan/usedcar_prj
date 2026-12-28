@@ -5,7 +5,7 @@ import { BOARDS, GUIDE_PATH, FAQ_PATH } from '../../lib/data';
 import { breadcrumbJsonLd } from '../../lib/jsonld';
 
 const T = `${BRAND} 소개, ${REGIONS} 중고차매입·중고차수출 출장 견적`;
-const D = `${BRAND}는 ${REGIONS} 중고차매입·중고차수출 견적을 방문해서 상담합니다. 사업자 정보와 연락처. 전화 ${CONTACT.phone}`;
+const D = `${BRAND}는 ${REGIONS} 중고차매입·중고차수출 견적을 방문해서 상담합니다. 무료 출장 견적, 현장 대금 지급. 사업자 정보와 오시는 길`;
 export const metadata: Metadata = {
   title: T, description: D, alternates: { canonical: '/about/' },
   ...shareMeta('about', `${BRAND} 소개`, { title: T, description: D, url: `${SITE_URL}/about/` }),
