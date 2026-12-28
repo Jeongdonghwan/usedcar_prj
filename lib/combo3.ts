@@ -11,9 +11,9 @@ import { ALL_PAGES, type Page } from './data';
 import { j } from './ko';
 import regions from '../data/regions.json';
 import baseFacts from '../data/region-facts.json';
-import { TOPICS, type Topic } from './combo3-text';
+import { TOPICS, altsOf, type Topic } from './combo3-text';
 import './combo3-t1'; import './combo3-t2'; import './combo3-t3'; import './combo3-t4'; import './combo3-tx';
-import { KIND, POOL } from './combo3-more';
+import { KIND, POOL, DQ } from './combo3-more';
 
 type HP = { h: string; p: string };
 export interface Combo3 { v: 3; h1sub: string; desc: string; lead: string; summary: string; sections: HP[]; faq: { q: string; a: string }[]; _?: { angle: string; dong?: boolean; facts: number; tone: string } }
@@ -411,25 +411,45 @@ function compose(p: Page, ctx: Ctx): Combo3 {
   // 주소·날짜·출처만 적은 문장은 쓰지 않는다. 앞머리 꼴은 여러 벌을 쪽 해시로 돌린다.
   const head = lead.split(/(?<=\.)\s+/)[0];
   const rot = <T,>(xs: T[], salt: string) => { const k = xs.length ? H(salt) % xs.length : 0; return [...xs.slice(k), ...xs.slice(0, k)]; };
-  const PAD = /\d{2,4}-\d{3,4}|주소는|\d+번?길|[로길] \d|20\d\d|\d+월 \d+일|확인했|누리집|옮겼|실었|적혀/;
+  const PAD = /\d{2,4}-\d{3,4}|주소는|\d+번?길|[로길] \d|20\d\d[.년] ?\d+월?|\d+월 \d+일|확인했|누리집|옮겼|실었|적혀/;   // 연도만('2026년까지')은 내용이라 둔다
   const DECO = /안내|정리|절차|기준/;
   const fewCommas = (d: string) => d.split(',').length + d.split('·').length - 2 < 4;
   const loc = p.unit === '시·도' ? p.sido : p.label;
   const K = isDong && !p.city.split(' ').some((c) => p.kw.includes(c)) ? `${p.city} ${p.kw}` : p.kw;   // 동 쪽은 시·군 이름이 없을 때만 앞에 붙인다
+  const Rg = K.slice(0, K.length - p.word.length).trim();   // 검색어의 지역 부분
   const WORDS: Record<string, string[]> = { B: ['중고차매입', '내차팔기', '중고차출장매입', '중고차팔기'], X: ['중고차수출', '수출차매입', '중고차매입'], S: ['중고차시세', '중고차견적', '내차팔기'], T: ['중고차매매', '중고차판매', '중고차매입'] };
   const [w2, w3] = rot(WORDS[g].filter((x) => x !== p.word), 'dw');
-  const pres = [...rot([`${K}, `, `${K} 문의, `, `${j(K, '을')} 알아보신다면 `, `${K} 상담 전에 볼 것: `, `${K}: `], 'dpre'), ...(K !== p.kw ? [`${p.kw}, `, `${p.kw}: `] : [])];
-  const tl = rot([`${loc} ${w2}·${w3}도 같이 상담합니다.`, `${w2} 문의도 ${loc} 어디서든 받습니다.`, `${loc} 방문 견적에 출장비는 없습니다.`, `${w2}·${w3} 상담도 함께 합니다.`, `${loc}에 있는 차는 방문해 봅니다.`, `${w2}도 같은 번호로 상담합니다.`, `${loc} ${w2} 문의도 받습니다.`].filter((x) => !low || !/방문/.test(x)), 'dtl');
-  const tails = ['', ...tl, ...tl.flatMap((x, i) => tl.slice(i + 1, i + 3).map((y) => `${x} ${y}`))];
-  // 답 문장: 주제 답(lead 첫 문장과 다른 벌), 지역 사실이 중심이면 그 답(주소·날짜 문장이 아닐 때), 끝으로 검색어로 시작하는 요약 첫 문장
-  const ans = [...(angle.t ? [head, ...[0, 1, 2].map((i) => slot(`T:${angle!.t!.id}:d${i}`, angle!.t!.ans))] : angle.f ? [angle.f.sents[0]] : [])].filter((x) => !PAD.test(x)).map((x) => ({ x, pre: true }));
-  for (const [i, t] of sk.entries()) ans.push({ x: slot(`dk${i}:${key}`, t), pre: false });
+  // 앞머리: 검색어를 문장 성분으로 녹인다 — '{키워드}, 답' · '{지역}에서 {업종 말}을 ~할 때(는) 답' · '{키워드}는 답'(답 앞부분에 주제어가 없을 때)
+  const VERB: Record<string, string> = { 중고차매입: '맡길', 차량매입: '맡길', 중고차출장매입: '부를', 내차팔기: '할', 중고차팔기: '할', 중고차시세: '알아볼', 중고차견적: '받을', 중고차매매: '할', 중고차판매: '할', 중고차수출: '맡길', 수출차매입: '맡길', 저신용중고차: '알아볼' };
+  const when = `${Rg}에서 ${j(p.word, '을')} ${VERB[p.word] || '알아볼'} 때`;
+  const presFor = (x: string) => rot([`${K}, `, `${when}, `, ...(/^.{0,14}[은는] /.test(x) ? [] : [`${when}는 `])], 'dpre');   // 답 앞머리에 주제어(~은/는)가 있으면 '~때는' 꼴을 쓰지 않는다. '{키워드}는 답'은 읽어 보니 주어가 어긋나 뺐다
+  const tl = rot([`${loc} ${w2}·${w3}도 같이 상담합니다.`, `${w2} 문의도 ${loc} 어디서든 받습니다.`, `${loc} 방문 견적에 출장비는 없습니다.`, `${w2}·${w3} 상담도 함께 합니다.`, `${loc}에 있는 차는 방문해 봅니다.`, `${loc}에서는 ${w2}도 함께 봅니다.`, `${loc} ${w2} 문의도 받습니다.`].filter((x) => !low || !/방문/.test(x)), 'dtl');
+  const tails = ['', ...tl, ...tl.flatMap((x, i) => tl.slice(i + 1, i + 3).filter((y) => !(/방문/.test(x) && /방문/.test(y))).map((y) => `${x} ${y}`))];
+  // 답 문장: 제목의 질문·답 쌍에 바로 답하는 문장 — DQ 에 따로 쓴 것, 없으면 주제 문장(ans·절·질문 답) 가운데 쌍의 낱말이 가장 많이 든 것
+  const STOPW = /^(있는|있다|없다|없는|된다|한다|본다|낸다|하면|하나|되나|보나|뭘|뭐가|어떻|언제|누가|어디|무엇|어떤|미리|먼저|같이|함께|그대|이면|전에|뒤에|때는|다면|하는|해도|받는|받나|없이|해야|되는)$/;
+  const stems = (x: string) => x.replace(/[?·,]/g, ' ').split(/\s+/).filter((w) => w.length >= 2).map((w) => w.slice(0, 2)).filter((w) => !STOPW.test(w));
+  const pair = angle.q.find(([q, an]) => `${fill(q)}? ${fill(an)}` === h1sub);
+  const qa: string[] = [];
+  if (angle.t && pair) {
+    const [q0, a0] = pair, as = stems(a0), qs = stems(q0);
+    if (DQ[q0]) qa.push(DQ[q0]);
+    const cands = [angle.t.ans, ...angle.t.s, ...angle.t.fa].flatMap((x) => altsOf(x)).filter((x) => !/^\[?(그래서|그런 까닭에|그러면|이때|다만|또|그 |이 )|분들이|질문|이보다|이런 |그때 |둘 가운데|때문이|와 같습니다|이렇게/.test(x));   // 앞 문장에 기대는 문장은 설명에 쓰지 않는다
+    const sc = (c: string) => 2 * as.filter((x) => c.includes(x)).length + qs.filter((x) => c.includes(x)).length;
+    qa.push(...cands.map((c, i) => ({ c, i, v: sc(c) })).filter((o) => o.v >= 2).sort((x, y) => y.v - x.v || x.i - y.i).slice(0, 3).map((o) => o.c));
+  }
+  const ans = [...qa.flatMap((x, i) => [0, 1].map((k) => ({ x: slot(`dq:${angle!.t!.id}:${i}:${k}`, x), pre: true, hit: true }))),
+    ...(angle.t ? [head, ...[0, 1, 2].map((i) => slot(`T:${angle!.t!.id}:d${i}`, angle!.t!.ans))] : angle.f ? [angle.f.sents[0]] : []).filter((x) => !PAD.test(x)).map((x) => ({ x, pre: true, hit: !!angle!.f }))];
+  // 지역 사실이 중심인데 답이 주소·날짜뿐이면, 주소 대신 기관 이름으로 답한다
+  const FA: Record<string, string> = { 창구: '[자동차 등록 창구는|차량등록 창구는] {org}에 있고, 명의 이전 신청은 [차를 산 쪽이 합니다|사는 쪽이 맡습니다].', 조기폐차: '{ct}의 조기폐차 공고에는 [접수 기간과 대상이 나와|대상과 접수 기간이 실려] 견적과 [견주어 정하시면 됩니다|나란히 놓고 고르시면 됩니다].' };
+  if (angle.f && PAD.test(angle.f.sents[0]) && FA[kindOf(angle.f)]) { cur = angle.f; ans.push({ x: slot(`dfa:${kindOf(angle.f)}`, FA[kindOf(angle.f)]), pre: true, hit: true }); }
+  for (const [i, t] of sk.entries()) ans.push({ x: slot(`dk${i}:${key}`, t), pre: false, hit: false });
   let desc = '', best = 9;
-  outer: for (const a of ans) for (const pr of a.pre ? pres : ['']) for (const t of tails) {
+  outer: for (const a of ans) for (const pr of a.pre ? presFor(a.x) : ['']) for (const t of tails) {
+    if (/출장비/.test(t) && /출장/.test(a.x) || /방문해/.test(t) && /방문/.test(a.x)) continue;   // 답과 같은 말을 꼬리로 되풀이하지 않는다
     if (/문의|상담/.test(pr) && pr.includes(a.x.slice(0, 8).match(/문의|상담/)?.[0] || '\u0000')) continue;   // '문의, 견적 문의는' 같은 겹침
     const d = tone(`${pr}${a.x}${t ? ' ' + t : ''}`);
-    if (d.length < 45 || d.length > 80 || ctx.desc.has(d) || !fewCommas(d) || PAD.test(d) || /까지만|데까지/.test(d) || !d.startsWith(p.kw.split(' ')[0]) && !d.startsWith(K)) continue;
-    const tier = (d.length >= 72 ? 0 : 2) + (DECO.test(d) ? 1 : 0) + (a.pre ? 0 : 4);
+    if (d.length < 45 || d.length > 80 || ctx.desc.has(d) || !fewCommas(d) || PAD.test(d) || /까지만|데까지/.test(d) || !d.startsWith(K.split(' ')[0]) && !d.startsWith(p.kw)) continue;
+    const tier = (a.hit ? 0 : 3) + (d.length >= 72 ? 0 : 2) + (DECO.test(d) ? 1 : 0) + (a.pre ? 0 : 4);
     if (tier < best) { best = tier; desc = d; }
     if (best === 0) break outer;
   }

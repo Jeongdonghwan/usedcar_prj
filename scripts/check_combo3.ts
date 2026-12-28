@@ -47,7 +47,7 @@ for (const p of pages) {
   if (d.length < 45 || d.length > 80) e.push(`desc길이 ${d.length}`);
   if (/\d{2,4}-\d{3,4}/.test(d) || d.split(',').length + d.split('·').length - 2 >= 4) e.push('desc나열');
   if ((descs.get(d) || 0) > 1) e.push('desc중복');
-  if (!/중고차|내차|수출|매입|폐차/.test(d) || ![p.place, p.label, p.city, ...p.city.split(' '), p.sido].some((x) => x && d.includes(x)) || /\d{2,4}-\d{3,4}|주소는|\d+번?길|[로길] \d|20\d\d|\d+월 \d+일|누리집/.test(d)) e.push(`desc규칙(업종말·지역·주소날짜) | ${d}`);
+  if (!/중고차|내차|수출|매입|폐차/.test(d) || ![p.place, p.label, p.city, ...p.city.split(' '), p.sido].some((x) => x && d.includes(x)) || /\d{2,4}-\d{3,4}|주소는|\d+번?길|[로길] \d|20\d\d[.년] ?\d+월?|\d+월 \d+일|누리집/.test(d)) e.push(`desc규칙(업종말·지역·주소날짜) | ${d}`);
   const json = JSON.stringify(w);
   if (/\d[\d,]*\s*(개 ?단지|세대)/.test(json)) e.push('세대숫자');
   const nl = sents(w.lead).length; if (nl < 1 || nl > 3) e.push(`lead문장수 ${nl}`);
