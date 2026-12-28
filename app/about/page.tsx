@@ -16,7 +16,7 @@ export default function About() {
   return (
     <main>
       <JsonLd data={breadcrumbJsonLd(crumbs)} />
-      <div className="ph"><div className="wrap">
+      <div className="ph ph-noface"><div className="wrap">
         <Crumbs items={crumbs} />
         <h1>{BRAND} 소개 <span className="hero-sub">중고차 매입·수출, 무료 출장 견적 상담</span></h1>
       </div></div>

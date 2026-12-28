@@ -227,6 +227,8 @@ ul,ol{list-style:none;margin:0;padding:0}
 /* 하위 쪽 위 구역 오른쪽에 대표 사진(메인 첫 화면과 같은 파일). 아래는 흰 둥근 경계(.ph:after)가 덮는다 */
 .ph:before{content:"";position:absolute;left:auto;top:auto;right:max(40px,calc((100vw - var(--w))/2 + 40px));bottom:0;height:min(88%,420px);aspect-ratio:800/896;background:url(/img/owner-cut.webp) no-repeat center bottom/contain;filter:brightness(.93) saturate(.92) contrast(1.03)}
 @media(min-width:901px){.ph .wrap>*{max-width:calc(100% - 420px)}}
+/* 소개 쪽은 본문 첫머리에 같은 사진이 있어 위 구역 사진을 뺀다 */
+.ph.ph-noface:before{content:none}
 @media(max-width:900px){.ph:before{right:6px;height:168px}.ph .wrap>:last-child{max-width:calc(100% - 140px)}}
 .crumbs{font-size:14.5px;color:rgba(255,255,255,.7);display:flex;flex-wrap:wrap;gap:2px 0;margin-bottom:26px}
 .crumbs a:hover{color:#fff}.crumbs i{margin:0 9px;font-style:normal;opacity:.6}
