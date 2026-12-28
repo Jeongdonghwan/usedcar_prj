@@ -293,10 +293,22 @@ function compose(p: Page, ctx: Ctx): Combo3 {
   const topics = TOPICS.filter((t) => (t.w ? t.w.includes(p.word) : t.g.includes(g)) && (!low || 'low1 low2 tscope done due docs wonbu halbu ins clean office family joint'.includes(t.id)));
   // 지역 사실이 제목 중심일 때 '답'으로 쓸 문장: 창구는 주소가 든 문장, 그 밖에는 종류별 식(KIND.ans)에 맞는 짧은 문장
   const ansOf = (f: Fact) => f.sents.find((x) => (kindOf(f) === '창구' ? !!f.addr && x.includes(f.addr) : KIND[kindOf(f)].ans.test(x)) && x.length >= 18 && x.length <= 60 && x.split(',').length < 3);
-  type Angle = { id: string; t?: Topic; f?: Fact; q: [string, string][] };
+  // 지역 사실이 제목 중심일 때의 질문·답 — 그 사실 문장에 실제로 있는 말로만 답한다(창구는 주소). 뽑을 답이 없으면 그 사실은 제목 중심이 되지 않는다
+  const FQ: Record<string, [RegExp, string, string, string][]> = {
+    원부: [[/자동차365|car365/, '원부는 어디서 떼나', '자동차365에서도 뗀다', '자동차등록원부는 [자동차365에서도|인터넷 자동차365로도] 뗄 수 있어 [창구에 꼭 가지 않아도 됩니다|창구를 찾지 않아도 됩니다].'], [/정부24/, '원부는 온라인으로 되나', '정부24에서 뗀다', '자동차등록원부는 정부24에서 [온라인으로|인터넷으로] [뗄 수 있습니다|발급받을 수 있습니다].'], [/무인(민원)?발급기|무인발급기/, '원부는 발급기로도 되나', '무인발급기에서 나온다', '무인민원발급기로도 자동차등록원부를 [뗄 수 있습니다|발급받을 수 있습니다].'], [/온라인|인터넷/, '원부는 온라인으로 되나', '온라인으로 뗀다', '자동차등록원부는 [온라인으로도|인터넷으로도] [뗄 수 있습니다|발급받을 수 있습니다].'], [/읍·면·동|동사무소|주민센터/, '원부는 어디서 떼나', '읍·면·동에서도 뗀다', '자동차등록원부는 [읍·면·동 사무소에서도|읍·면·동사무소에서도] [뗄 수 있습니다|발급받을 수 있습니다].'], [/민원실/, '원부 발급 창구는', '민원실에서 뗀다', '자동차등록원부를 민원실 창구에서 [뗄 수 있습니다|발급받습니다].'], [/신분증/, '원부 뗄 때 뭘 챙기나', '신분증을 챙긴다', '자동차등록원부를 뗄 때는 신분증을 [챙겨 가시면 됩니다|가져가시면 됩니다].']],
+    이전: [[/15일/, '이전등록 기한은', '매수 뒤 15일 안이다', '매매로 넘긴 차의 이전등록은 [매수한 날부터|잔금을 치른 날부터] 15일 안에 [신청해야 합니다|해야 합니다].'], [/양수인 관할|매수인 관할/, '이전은 어디에 내나', '사는 쪽 관할에 낸다', '이전등록은 [사는 쪽|양수인] 관할 차량등록사업소에서 [합니다|하게 됩니다].'], [/양도증명서/, '이전 서류엔 뭐가 드나', '양도증명서가 든다', '이전등록 서류에는 [자동차양도증명서가|양도증명서가] [들어갑니다|함께 들어갑니다].'], [/(압류|저당)[^.]*제한/, '압류 차도 이전되나', '이전이 제한된다', '압류나 저당이 등록된 차는 [이전등록이 제한된다고|명의 이전이 제한된다고] {org이} [밝히고 있습니다|알리고 있습니다].'], [/위임장/, '대신 가면 뭐가 드나', '위임장이 든다', '본인이 직접 가지 못하면 [위임장과 신분증을 갖춰|위임장을 준비해] [대신 신청합니다|대리로 신청합니다].'], [/책임보험|의무보험/, '보험 증명도 드나', '책임보험 증명이 든다', '이전등록에는 [사는 쪽 명의의 책임보험 증명이|양수인 명의 책임보험 증명이] [들어갑니다|필요합니다].'], [/인감증명서/, '판 쪽 서류는', '인감증명서를 낸다', '이전등록에서 판 쪽은 [매도용 인감증명서나 본인서명사실확인서를|인감증명서나 본인서명사실확인서를] [냅니다|건넵니다].']],
+    수출말소: [[/수출계약서|신용장/, '수출말소엔 뭐가 드나', '수출계약서가 든다', '수출 말소에는 [수출계약서 같은|수출계약서나 신용장 같은] 수출을 증명하는 서류가 [들어갑니다|필요합니다].'], [/번호판/, '수출말소에 번호판 내나', '번호판을 반납한다', '수출 말소를 할 때는 [등록번호판을|번호판을] [반납합니다|함께 냅니다].'], [/사업자등록증/, '수출업자 서류도 드나', '사업자등록증이 든다', '수출 말소 서류에는 수출업자의 사업자등록증도 [들어갑니다|포함됩니다].'], [/인감증명서|본인서명/, '차주 서류는', '인감증명서가 든다', '수출 말소에서 차주는 [인감증명서나 본인서명사실확인서를|인감증명서 또는 본인서명사실확인서를] [냅니다|준비합니다].']],
+    조기폐차: [[/4·5등급/, '조기폐차 대상은', '4·5등급 차가 대상이다', '조기폐차 지원 대상은 배출가스 4·5등급 [경유차 등입니다|차량 등입니다].'], [/5등급[^.]*2026[^.]*(종료|끝)|2026[^.]*5등급[^.]*(종료|끝)/, '5등급 지원은 언제까지', '2026년에 끝난다', '5등급 차의 조기폐차 지원은 2026년에 [끝난다고|종료된다고] [공고됐습니다|발표됐습니다].'], [/5등급/, '조기폐차 대상은', '5등급 차가 대상이다', '조기폐차 지원은 배출가스 5등급 차가 [대상입니다|대상에 들어갑니다].'], [/예산 소진|조기 마감/, '접수는 늘 열려 있나', '예산이 다하면 마감된다', '조기폐차 접수는 예산이 [소진되면|다하면] [일찍 마감될 수 있습니다|조기에 마감될 수 있습니다].'], [/인터넷[^.]*우편|우편[^.]*인터넷/, '조기폐차 신청 방법은', '인터넷·우편으로 낸다', '조기폐차 신청은 [인터넷이나 등기우편으로|인터넷 또는 우편으로] [접수합니다|받습니다].']],
+    항만: [[/동부두 1번/, '자동차 부두는 어디인가', '동부두 1번이다', '평택당진항에서 자동차를 처리하는 부두는 [동부두 1번입니다|동부두 1번으로 나옵니다].'], [/인천항[^.]*거점/, '인천항은 어떤 항만인가', '중고차 수출 거점이다', '인천항은 [중고차 수출 거점항만으로|우리나라 중고차 수출 거점으로] [꼽힙니다|소개됩니다].']],
+  };
+  const factQ = (f: Fact) => { const out: { q: [string, string]; src: string; d: string }[] = []; for (const [re, q, a, d] of FQ[kindOf(f)] || []) { const src = f.sents.find((x) => re.test(x)); if (src && !out.some((o) => o.q[0] === q)) out.push({ q: [q, a], src, d }); } return out; };   // d = 설명(desc)용 답 문장
+  type Angle = { id: string; t?: Topic; f?: Fact; q: [string, string][]; src?: Map<string, string>; dq?: Map<string, string> };
   const angles: Angle[] = [
     ...topics.map((t) => ({ id: `T:${t.id}`, t, q: t.q })),
-    ...facts.filter((f) => f.sents.length >= 2 && !low && (FACT_WORDS[kindOf(f)] || '').includes(p.word) && !!ansOf(f)).map((f, i) => ({ id: `F:${i}:${kindOf(f)}`, f, q: KIND[kindOf(f)].q.filter(([, a]) => !a.includes('{addr}') || !!f.addr) })),
+    ...facts.filter((f) => f.sents.length >= 2 && !low && (FACT_WORDS[kindOf(f)] || '').includes(p.word) && (kindOf(f) === '창구' ? !!ansOf(f) : factQ(f).length > 0)).map((f, i) => {
+      if (kindOf(f) === '창구') return { id: `F:${i}:창구`, f, q: KIND['창구'].q.filter(([, a]) => !a.includes('{addr}') || !!f.addr) };
+      const fq = factQ(f); return { id: `F:${i}:${kindOf(f)}`, f, q: fq.map((o) => o.q), src: new Map(fq.map((o) => [`${o.q[0]}? ${o.q[1]}`, o.src])), dq: new Map(fq.map((o) => [`${o.q[0]}? ${o.q[1]}`, o.d])) };
+    }),
   ];
   const own = (a: Angle) => (a.f ? -1 : a.t?.w ? 0 : 1);   // 낱말에 딱 맞는 주제를 먼저
   let angle: Angle | undefined, h1sub = '';
@@ -327,7 +339,7 @@ function compose(p: Page, ctx: Ctx): Combo3 {
   const topicSec = (t: Topic) => { cur = undefined; use(`S:${t.id}`); return { id: t.id, h: t.h, p: para(`T:${t.id}`, t.s) }; };
   let lead: string, sum2: string;
   if (angle.f) {
-    const a0 = ansOf(angle.f)!;
+    const a0 = angle.src?.get(h1sub) || ansOf(angle.f)!;   // 제목 답이 나온 사실 문장을 첫 문장으로
     const f = (angle.f = { ...angle.f, sents: [a0, ...angle.f.sents.filter((x) => x !== a0)] }); cur = f; const K = KIND[kindOf(f)];
     lead = `${slot(`K:${kindOf(f)}:lead`, K.lead)} ${f.sents[0]}`; seen.add(f.sents[0]);
     sum2 = slot(`K:${kindOf(f)}:sum`, K.sum);
@@ -430,14 +442,15 @@ function compose(p: Page, ctx: Ctx): Combo3 {
   const stems = (x: string) => x.replace(/[?·,]/g, ' ').split(/\s+/).filter((w) => w.length >= 2).map((w) => w.slice(0, 2)).filter((w) => !STOPW.test(w));
   const pair = angle.q.find(([q, an]) => `${fill(q)}? ${fill(an)}` === h1sub);
   const qa: string[] = [];
+  if (angle.f && angle.dq?.has(h1sub)) { cur = angle.f; qa.push(angle.dq.get(h1sub)!); }
   if (angle.t && pair) {
     const [q0, a0] = pair, as = stems(a0), qs = stems(q0);
     if (DQ[q0]) qa.push(DQ[q0]);
-    const cands = [angle.t.ans, ...angle.t.s, ...angle.t.fa].flatMap((x) => altsOf(x)).filter((x) => !/^\[?(그래서|그런 까닭에|그러면|이때|다만|또|그 |이 )|분들이|질문|이보다|이런 |그때 |둘 가운데|때문이|와 같습니다|이렇게/.test(x));   // 앞 문장에 기대는 문장은 설명에 쓰지 않는다
+    const cands = [angle.t.ans, ...angle.t.s, ...angle.t.fa].flatMap((x) => altsOf(x)).filter((x) => !/^\[?(그래서|그런 까닭에|그러면|이때|다만|또|그 |이 )|분들이|질문|이보다|이런 |그때 |둘 가운데|때문|이 차이|그 차이|와 같습니다|이렇게/.test(x));   // 앞 문장에 기대는 문장은 설명에 쓰지 않는다
     const sc = (c: string) => 2 * as.filter((x) => c.includes(x)).length + qs.filter((x) => c.includes(x)).length;
     qa.push(...cands.map((c, i) => ({ c, i, v: sc(c) })).filter((o) => o.v >= 2).sort((x, y) => y.v - x.v || x.i - y.i).slice(0, 3).map((o) => o.c));
   }
-  const ans = [...qa.flatMap((x, i) => [0, 1].map((k) => ({ x: slot(`dq:${angle!.t!.id}:${i}:${k}`, x), pre: true, hit: true }))),
+  const ans = [...qa.flatMap((x, i) => [0, 1].map((k) => ({ x: slot(`dq:${angle!.t?.id || 'F'}:${i}:${k}`, x), pre: true, hit: true }))),
     ...(angle.t ? [head, ...[0, 1, 2].map((i) => slot(`T:${angle!.t!.id}:d${i}`, angle!.t!.ans))] : angle.f ? [angle.f.sents[0]] : []).filter((x) => !PAD.test(x)).map((x) => ({ x, pre: true, hit: !!angle!.f }))];
   // 지역 사실이 중심인데 답이 주소·날짜뿐이면, 주소 대신 기관 이름으로 답한다
   const FA: Record<string, string> = { 창구: '[자동차 등록 창구는|차량등록 창구는] {org}에 있고, 명의 이전 신청은 [차를 산 쪽이 합니다|사는 쪽이 맡습니다].', 조기폐차: '{ct}의 조기폐차 공고에는 [접수 기간과 대상이 나와|대상과 접수 기간이 실려] 견적과 [견주어 정하시면 됩니다|나란히 놓고 고르시면 됩니다].' };
@@ -447,7 +460,7 @@ function compose(p: Page, ctx: Ctx): Combo3 {
   outer: for (const a of ans) for (const pr of a.pre ? presFor(a.x) : ['']) for (const t of tails) {
     if (/출장비/.test(t) && /출장/.test(a.x) || /방문해/.test(t) && /방문/.test(a.x)) continue;   // 답과 같은 말을 꼬리로 되풀이하지 않는다
     if (/문의|상담/.test(pr) && pr.includes(a.x.slice(0, 8).match(/문의|상담/)?.[0] || '\u0000')) continue;   // '문의, 견적 문의는' 같은 겹침
-    const d = tone(`${pr}${a.x}${t ? ' ' + t : ''}`);
+    const d = tone(`${pr}${a.x.replace(/\s*\([^()]*\)/g, '')}${t ? ' ' + t : ''}`);   // 괄호 속 주소·누리집 주소는 설명에서 뺀다
     if (d.length < 45 || d.length > 80 || ctx.desc.has(d) || !fewCommas(d) || PAD.test(d) || /까지만|데까지/.test(d) || !d.startsWith(K.split(' ')[0]) && !d.startsWith(p.kw)) continue;
     const tier = (a.hit ? 0 : 3) + (d.length >= 72 ? 0 : 2) + (DECO.test(d) ? 1 : 0) + (a.pre ? 0 : 4);
     if (tier < best) { best = tier; desc = d; }
